@@ -82,11 +82,11 @@ const BERITA=["Informasi terbaru","QueLang masih dalam pengembangan, versi saat 
 // Catatan per bagian: id_bagian:"teks"
 const CATATAN={
 mulai:"Perintah build masih belum stabil dan baru mendukung instalasi di termux android.",
-memori:"Kode memori bisa berbahaya. Uji di program kecil dulu."};
+memori:"Kode level rendah bisa berbahaya. Uji di program kecil dulu."};
 // Pilihan bahasa: [kode Google, nama]
 const BAHASA=[["id","Indonesia"],["en","English"],["ms","Melayu"],["jw","Basa Jawa"],["su","Basa Sunda"],["ja","日本語"],["zh-CN","中文"],["ko","한국어"],["ar","العربية"]];
 // Tautan komunitas: [nama, alamat]. Alamat kosong = belum tersedia.
-const KOMUNITAS=[["Discord",""],["GitHub","https://github.com/Ad1tyzzRamadhani/quelang"],["Telegram",""],["Forum",""]];
+const KOMUNITAS=[["Discord","https://discord.gg/sjqSywEJP"],["GitHub","https://github.com/Ad1tyzzRamadhani"],["Telegram",""],["Forum",""]];
 // Paket di luar pencarian otomatis, format "pemilik/repo"
 const PAKET_TAMBAHAN=[];
 /* ===== AKHIR BAGIAN EDIT ===== */
@@ -110,8 +110,8 @@ int main() {
 "Mulai dan instalasi",
 "Install <code>git</code> dan kompiler C++ (misalnya <code>g++</code>). Ikuti langkah berurutan: install smith terlebih dahulu, lalu install tools compiler.",
 `# 1. install smith
-git clone https://github.com/Ad1tyzzRamadhani/smith
-cd smith
+curl -L -o build.sh "https://githubusercontent.com/Ad1tyzzRamadhani/smith/build.sh"
+chmod +x build.sh
 ./build.sh
 
 # 2. install tools compiler
@@ -137,24 +137,32 @@ import(asm) "start.s"`,
 `int umur = 20;
 const char* nama = "Que";
 unlong mask = 0xFF_00;
-int data[3] = {1, 2, 3};
+mutable []int data = new [4]int;
+[]int borrowed = data; # Borrowed read only
 [3]int angka = [4, 5, 6];
 long besar = umur as long;
 int kecil = besar as int : 12;`,
 "Literal angka boleh memakai _ sebagai pemisah, misalnya 1_000_000."],
 ["fungsi",
-"Fungsi dan lambda",
+"Fungsi ,lambda dan wrap",
 "Parameter boleh punya nilai bawaan. Pengubah fungsi: <code>static</code> dan <code>noreturn</code>. <code>public</code> membuka akses. Lambda bisa menangkap variabel.",
-`public int tambah(int a, int b = 1) {
+`wrap((int)(int,int)* fn)
+int wrapper(int a, int b) {
+    a += 2; b += 2;
+    return fn(a, b);
+}
+
+@wrapper
+public int tambah(int a, int b = 1) {
     return a + b;
 }
 
 int main() {
     int total = 0;
-    (int)(int)* kuadrat = lambda (int x) -> int {
+    (int)(int)* kuadrat = lambda(int x) int {
         return x * x;
     };
-    (void)(int)* simpan = lambda [&total] (int x) {
+    (void)(int)* simpan = lambda[&total](int x) {
         total += x;
     };
     simpan(kuadrat(3));
@@ -163,23 +171,39 @@ int main() {
 "Tipe pointer fungsi ditulis (Hasil)(Parameter)*."],
 ["data",
 "Struct, enum, interface",
-"Struct dapat mewarisi satu struct lain. Tersedia juga <code>union</code>, <code>enum</code>, <code>interface</code>, <code>namespace</code>, dan <code>wrap</code>.",
-`struct Titik { int x; int y; }
-struct Titik3 : Titik { int z; }
+"Struct dapat mewarisi satu Interface, Interface contract juga bisa menggunakan field. Tersedia juga <code>union</code>, <code>enum</code>, <code>interface</code>, <code>namespace</code>, dan <code>wrap</code>.",
+`interface Bentuk {
+    int luas;
+    int luas() const;
+}
+struct Persegi: Bentuk {
+    int panjang, lebar;
+    public void luas() const { 
+        ##..implementasi..##
+    };
+}
+struct Lingkaran: Bentuk {
+    int diameter;
+    public void luas() const { 
+        ##..implementasi..##
+    };
+}
 union Nilai { int i; float f; }
 enum Warna { Merah, Hijau = 5, Biru }
-interface Bentuk { int luas() const; }
 namespace geo {
     int nol() { return 0; }
 }
-wrap dobel(x) = x * 2;
-Titik asal = Titik{ x = 0, y = geo::nol() };`,
+Titik asal = Titik{ x: 0, y: geo::nol() };`,
 "Deklarasi struct tidak perlu titik koma setelah kurung kurawal."],
 ["alur",
 "Kontrol alur",
 "Tersedia <code>if / elif / else</code>, <code>for ... in ... where</code>, <code>while</code>, <code>do ... while</code>, <code>switch</code>, <code>break</code>, <code>continue</code>, serta label dengan <code>jumpto</code>.",
-`for (int i in [1, 2, 3, 4] where i % 2 == 0) {
+`for (int i in range(from, to) where i % 2 == 0) {
     total += i;
+}
+
+for (char v in arr where v != 0) {
+    #..code
 }
 
 if (total > 5) total = 5;
@@ -190,8 +214,7 @@ switch (total) {
     case 1: break;
     default: jumpto selesai;
 }
-selesai: ;`,
-"Menurut grammar, satu if hanya menerima satu elif."],
+selesai: ;`],
 ["operator",
 "Operator",
 "Urutan prioritas dari tinggi ke rendah: postfix (<code>. -> ?-> () []</code>), <code>as</code>, unary (<code>+ - ! not ~ * & move</code>), <code>* / %</code>, <code>+ -</code>, geser, perbandingan, kesetaraan, <code>&</code>, <code>^</code>, <code>|</code>, <code>and or xor</code>, <code>??</code>, ternary, penugasan.",
@@ -203,10 +226,8 @@ int y = ok ? x : -x;`,
 "Memori",
 "<code>new</code> mengalokasikan, <code>drop</code> dan <code>wipe</code> adalah statement pelepasan atau pembersihan, <code>move</code> menandai perpindahan, <code>unsafe</code> membungkus kode berisiko, dan <code>&lt;-</code> mengalirkan data ke array.",
 `Titik* p = new Titik;
-int* buf = new [8] (4);
-unsafe {
-    buf <- 1 <- 2 <- 3;
-}
+int* buf = new [8](4); # Mengalokasikan 8 array dengan size 4 * 8 atau setiap indexnya berukuran 4 byte.
+buf <- 1 <- 2 <- 3; # array stream untuk push value ke pointers atau arrays.
 wipe p;
 drop p;
 drop[8] buf;`,
@@ -219,10 +240,11 @@ drop[8] buf;`,
     return a / b;
 }
 
+# untuk penggunaan catch dengan value bukan pointers, harus memiliki value awal atau di inisialisasi.
 int main() {
     do {
         int r = try bagi(4, 0);
-    } catch (int e) {
+    } catch (int e = 0) {
         return e;
     }
     return 0;
