@@ -108,18 +108,22 @@ int main() {
 "Contoh di sini disusun dari grammar dan belum diuji dengan kompiler."],
 ["mulai",
 "Mulai dan instalasi",
-"Install <code>git</code> dan kompiler C++ (misalnya <code>g++</code>). Ikuti langkah berurutan: install smith terlebih dahulu, lalu install tools compiler.",
+"Install <code>git</code>, assembler dan linker <code>binutils</code> serta kompiler C++ <code>g++</code>. Ikuti langkah berurutan: install smith terlebih dahulu, lalu install tools compiler.",
 `# 1. install smith
 curl -L -o build.sh "https://githubusercontent.com/Ad1tyzzRamadhani/smith/build.sh"
 chmod +x build.sh
 ./build.sh
 
 # 2. install tools compiler
-smith get compiler`,
+smith get compiler
+
+# 3. buat projek baru
+smith make nama_projek
+cd nama_projek`,
 "Opsi baris perintah kompiler bisa dilihat di main.cpp."],
 ["pipeline",
 "Alur kompilasi",
-"Kompiler membaca sumber, lalu menjalankan lexer, parser, analisis semantik, lowering AST, dan codegen. Hasilnya CRU IR (<code>.cro</code>), yang diteruskan ke alat eksternal <code>cru</code> untuk assembly dan linking. Directive diproses oleh linker directive.",
+"Kompiler membaca sumber, lalu menjalankan lexer, parser, analisis semantik, lowering AST, lowering IR, assembler dan linker dengan output binary.",
 "",
 "Berkas utama: main.cpp, lexer.cpp, parser*.cpp, semantic.cpp, lowering.cpp, codegen.cpp."],
 ["dasar",
