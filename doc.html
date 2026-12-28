@@ -215,9 +215,12 @@ public int tambah(int a, int b = 1) {
 
 <section id="struct">
 <h2>Struct</h2>
-<p>A struct groups fields and methods. It can inherit only one interface. Methods cannot be static.</p>
+<p>A struct groups fields and methods. It can inherit only one interface. Methods cannot be static. method have <code>this</code> access field or method <code>this->field; and field->method();</code> and short way use <code>->field; and ->method();</code>.</p>
 <script type="text/plain">struct Square: Shape {
     int panjang, lebar;
+    construct(int p, int l) {->panjang = p; this->lebar = l;}
+    default() { ->panjang = 0; ->lebar = 0;} # default construct cannot have parameter.
+    drop() { ->panjang = 0; ->lebar = 0; drop this; }
     public void luas() const { 
         ##..implementasi..##
     };
@@ -383,8 +386,8 @@ int y = ok ? x : -x;</script>
 </table>
 <p><code>wipe</code> only erases the value. <code>drop</code> removes ownership.</p>
 <script type="text/plain">Titik* p = new Titik;
-int* buf = new [8](4); # Allocates 8 elements of 4 bytes each (4 * 8).
-buf <- 1 <- 2 <- 3; # array stream: push values into pointers or arrays.
+[]int buf = new [8](4); # Allocates 8 elements of 4 bytes each (4 * 8).
+*buf <- 1 <- 2 <- 3; # array stream: push values into pointers or arrays.
 wipe p;
 drop p;
 drop[8] buf;</script>
