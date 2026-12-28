@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dokumentasi QueLang</title>
+<title>QueLang Documentation</title>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500&family=Roboto:wght@400;500;700&family=Roboto+Mono&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fff;--fg:#202124;--mut:#5f6368;--line:#dadce0;--soft:#f1f3f4;--blue:#1a73e8;--sel:#e8f0fe;--kw:#3367d6;--ty:#9c27b0;--st:#0d904f;--nu:#c53929;--co:#80868b;--fn:#b06000}
@@ -70,7 +70,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}th,td{bor
 <header>
 <button id="menu" aria-label="Menu">☰</button><b class="notranslate" translate="no"><a href="#">QueLang Docs</a></b>
 <button id="sb" aria-label="Search"></button>
-<div class="notranslate" translate="no"><button id="lb" aria-label="Bahasa" aria-expanded="false"></button><div id="lm" hidden></div></div>
+<div class="notranslate" translate="no"><button id="lb" aria-label="Language" aria-expanded="false"></button><div id="lm" hidden></div></div>
 <button id="th" aria-label="Theme"></button>
 <div class="tabs" id="tabs"></div>
 </header>
@@ -80,9 +80,9 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}th,td{bor
 <script>
 /* ===== EDIT DI SINI ===== */
 // Berita utama: [judul, isi]. Cukup tulis dalam bahasa Indonesia.
-const BERITA=["Informasi terbaru","QueLang masih dalam pengembangan, versi saat ini baru mendukung target arsitektur arm64 Android/Linux. Dokumentasi ini akan diperbarui mengikuti repositori."];
+const BERITA=["Latest information","QueLang is still in development. The current version only targets arm64 Android/Linux. These docs will be updated along with the repository."];
 // Pilihan bahasa: [kode Google, nama]
-const BAHASA=[["id","Indonesia"],["en","English"],["ms","Melayu"],["jw","Basa Jawa"],["su","Basa Sunda"],["ja","日本語"],["zh-CN","中文"],["ko","한국어"],["ar","العربية"]];
+const BAHASA=[["en","English"],["id","Indonesia"],["ms","Melayu"],["jw","Basa Jawa"],["su","Basa Sunda"],["ja","日本語"],["zh-CN","中文"],["ko","한국어"],["ar","العربية"]];
 // Tautan komunitas: [nama, alamat]. Alamat kosong = belum tersedia.
 const KOMUNITAS=[["Discord","https://discord.gg/sjqSywEJP"],["GitHub","https://github.com/Ad1tyzzRamadhani"],["Telegram",""],["Forum",""]];
 // Paket di luar pencarian otomatis, format "pemilik/repo"
@@ -108,17 +108,17 @@ function route(){
   t?t.scrollIntoView():scrollTo(0,0);spy();
 }
 function render(){
-  $("tabs").innerHTML=[["docs","#","Dokumentasi"],["mulai","#mulai","Mulai"],["tentang","#tentang","Komunitas"],["paket","#paket","Paket"]].map(([k,u,n])=>`<a href="${u}" class="${page==k?"on":""}">${n}</a>`).join("");
-  $("q").placeholder="Cari dokumentasi";
+  $("tabs").innerHTML=[["docs","#","Docs"],["mulai","#mulai","Get started"],["tentang","#tentang","Community"],["paket","#paket","Packages"]].map(([k,u,n])=>`<a href="${u}" class="${page==k?"on":""}">${n}</a>`).join("");
+  $("q").placeholder="Search docs";
   const main=S.filter(s=>s[0]!="tentang");
-  $("nav").innerHTML=main.map(s=>`<a href="#${s[0]}">${s[1]}</a>`).join("")+`<details open><summary>Komunitas</summary><a href="#tentang">Tentang</a>${KOMUNITAS.map(([n,u])=>u?`<a href="${u}" target="_blank" rel="noopener">${n}</a>`:`<span>${n} (segera)</span>`).join("")}</details><details><summary>Petunjuk</summary>${main.map(s=>`<p><a href="#${s[0]}">${s[1]}</a><br>${s[4]}</p>`).join("")}</details><details><summary>Cara menambahkan paketmu</summary><p>Buat berkas <code>meta.crof</code> di akar repositori, lalu beri topik <code>quelang</code>.</p><pre class="notranslate" translate="no">pacname = namapaket
+  $("nav").innerHTML=main.map(s=>`<a href="#${s[0]}">${s[1]}</a>`).join("")+`<details open><summary>Community</summary><a href="#tentang">About</a>${KOMUNITAS.map(([n,u])=>u?`<a href="${u}" target="_blank" rel="noopener">${n}</a>`:`<span>${n} (soon)</span>`).join("")}</details><details><summary>Hints</summary>${main.map(s=>`<p><a href="#${s[0]}">${s[1]}</a><br>${s[4]}</p>`).join("")}</details><details><summary>Add your package</summary><p>Create a <code>meta.crof</code> file in the repository root, then add the <code>quelang</code> topic.</p><pre class="notranslate" translate="no">pacname = packagename
 version = 0.1.0
-author = Nama Kamu
+author = Your Name
 srcurl = "https://github.com/user/repo"</pre></details>`;
-  const cards=[["#mulai","Mulai","Instalasi dan program pertama"],["#tipe","Sintaks","Tipe, fungsi, dan kontrol alur"],["#tentang","Komunitas","Tentang dan tautan komunitas"]];
+  const cards=[["#mulai","Get started","Install and write a first program"],["#tipe","Syntax","Types, functions and control flow"],["#tentang","Community","About and community links"]];
   const home=page=="docs";
-  const paket=`<h1>Paket</h1><p>Library QueLang dari repositori GitHub yang memiliki berkas <code>meta.crof</code>.</p><input id="pq" type="search" placeholder="Cari paket, author, atau owner"><div id="pl"></div>`;
-  $("doc").innerHTML=(home?`<div class="news"><b>${esc(BERITA[0])}</b><p>${esc(BERITA[1])}</p></div><h1>Dokumentasi QueLang</h1>`:"")+(home?`<div class="cards">${cards.map(([u,n,d])=>`<a href="${u}"><b>${n}</b>${d}</a>`).join("")}</div>`:"")+(page=="paket"?paket:"")+S.filter(s=>pageOf(s[0])==page).map(s=>`<section id="${s[0]}"><h2>${s[1]}</h2>${s[2]}</section>`).join("");
+  const paket=`<h1>Packages</h1><p>QueLang libraries from GitHub repositories that contain a <code>meta.crof</code> file.</p><input id="pq" type="search" placeholder="Search package, author or owner"><div id="pl"></div>`;
+  $("doc").innerHTML=(home?`<div class="news"><b>${esc(BERITA[0])}</b><p>${esc(BERITA[1])}</p></div><h1>QueLang documentation</h1>`:"")+(home?`<div class="cards">${cards.map(([u,n,d])=>`<a href="${u}"><b>${n}</b>${d}</a>`).join("")}</div>`:"")+(page=="paket"?paket:"")+S.filter(s=>pageOf(s[0])==page).map(s=>`<section id="${s[0]}"><h2>${s[1]}</h2>${s[2]}</section>`).join("");
   document.querySelectorAll("code").forEach(c=>{c.translate=false;c.classList.add("notranslate")});
   if(page=="paket"){pk();loadPk()}
   find();mark();spy();
@@ -149,10 +149,10 @@ async function loadPk(){
 let SORT="s";
 function pk(){
   const box=$("pl");if(!box)return;
-  if(!PK){box.innerHTML=`<p>${pkErr?"Gagal memuat dari GitHub. Periksa koneksi atau coba lagi nanti.":"Memuat paket..."}</p>`;return}
+  if(!PK){box.innerHTML=`<p>${pkErr?"Could not load from GitHub. Check your connection or try later.":"Loading packages..."}</p>`;return}
   const v=$("pq").value.trim().toLowerCase();
   const f=PK.filter(x=>`${x.n} ${x.a} ${x.o}`.toLowerCase().includes(v)).sort((a,b)=>SORT=="s"?b.s-a.s:b.d.localeCompare(a.d));
-  box.innerHTML=`<div class="bar"><div class="seg">${[["s","★ Bintang terbanyak"],["d","Terbaru"]].map(([k,n])=>`<button data-s="${k}" class="${SORT==k?"on":""}">${n}</button>`).join("")}</div><span>Jumlah paket: ${f.length}</span></div>`+(f.length?`<div class="list">${f.map(x=>`<a class="pk" href="${escA(x.r)}" target="_blank" rel="noopener"><img src="${escA(x.av)}" alt="" loading="lazy"><div><b class="notranslate" translate="no">${esc(x.n)}</b> <span class="ver notranslate" translate="no">v${esc(x.v)}</span><p>${esc(x.k)}</p><small>Author: <span class="notranslate" translate="no">${esc(x.a)}</span> · Owner: <span class="notranslate" translate="no">${esc(x.o)}</span> · ★ ${Number(x.s)||0}</small></div></a>`).join("")}</div>`:`<p>Tidak ada paket.</p>`);
+  box.innerHTML=`<div class="bar"><div class="seg">${[["s","★ Top starred"],["d","Newest"]].map(([k,n])=>`<button data-s="${k}" class="${SORT==k?"on":""}">${n}</button>`).join("")}</div><span>Packages: ${f.length}</span></div>`+(f.length?`<div class="list">${f.map(x=>`<a class="pk" href="${escA(x.r)}" target="_blank" rel="noopener"><img src="${escA(x.av)}" alt="" loading="lazy"><div><b class="notranslate" translate="no">${esc(x.n)}</b> <span class="ver notranslate" translate="no">v${esc(x.v)}</span><p>${esc(x.k)}</p><small>Author: <span class="notranslate" translate="no">${esc(x.a)}</span> · Owner: <span class="notranslate" translate="no">${esc(x.o)}</span> · ★ ${Number(x.s)||0}</small></div></a>`).join("")}</div>`:`<p>No packages.</p>`);
 }
 function mark(){
   const root=$("doc");
@@ -165,7 +165,7 @@ function mark(){
 }
 function find(){
   const v=$("q").value.trim().toLowerCase();
-  $("hits").innerHTML=v.length<2?"":S.filter(s=>[s[1],s[2],s[3]].join(" ").replace(/<\/?[a-z][^>]*>/gi,"").toLowerCase().includes(v)||$(s[0])?.textContent.toLowerCase().includes(v)).map(s=>`<a href="#${s[0]}">${s[1]}</a>`).join("")||"Tidak ditemukan";
+  $("hits").innerHTML=v.length<2?"":S.filter(s=>[s[1],s[2],s[3]].join(" ").replace(/<\/?[a-z][^>]*>/gi,"").toLowerCase().includes(v)||$(s[0])?.textContent.toLowerCase().includes(v)).map(s=>`<a href="#${s[0]}">${s[1]}</a>`).join("")||"No results";
 }
 function spy(){
   let cur=document.querySelector("section")?.id;
@@ -190,10 +190,10 @@ $("doc").onclick=e=>{
   const s=e.target.closest("[data-s]");if(s){SORT=s.dataset.s;pk();mark();return}
   const c=e.target.closest(".copy");if(c)navigator.clipboard?.writeText(c.previousSibling.textContent).then(()=>c.textContent="✓");
 };
-const now=new URLSearchParams(location.search).get("_x_tr_tl")||"id";
+const now=new URLSearchParams(location.search).get("_x_tr_tl")||"en";
 const tutupBahasa=()=>{$("lm").hidden=true;$("lb").setAttribute("aria-expanded","false")};
 $("lb").innerHTML=svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>')+`<span>${(BAHASA.find(b=>b[0]==now)||BAHASA[0])[1]}</span>▾`;
-$("lm").innerHTML=BAHASA.map(([c,n])=>`<button data-l="${c}" class="${c==now?"on":""}">${n}</button>`).join("")+`<small>Diterjemahkan oleh Google Translate</small><p id="lw" hidden>Penerjemahan memerlukan halaman yang sudah online (misalnya GitHub Pages). Untuk file lokal, coba menu Terjemahkan di Chrome.</p>`;
+$("lm").innerHTML=BAHASA.map(([c,n])=>`<button data-l="${c}" class="${c==now?"on":""}">${n}</button>`).join("")+`<small>Translated by Google Translate</small><p id="lw" hidden>Translation needs an online page (for example GitHub Pages). For a local file, try Chrome's Translate menu.</p>`;
 $("lb").onclick=()=>{$("lm").hidden=!$("lm").hidden;$("lb").setAttribute("aria-expanded",String(!$("lm").hidden))};
 $("lm").onclick=e=>{
   const l=e.target.dataset.l;if(!l)return;
@@ -201,14 +201,14 @@ $("lm").onclick=e=>{
   const h=location.hostname,proxy=h.endsWith(".translate.goog");
   if(!proxy&&!/^https?:$/.test(location.protocol)){$("lw").hidden=false;return}
   const asli=proxy?"https://"+h.slice(0,-15).replace(/--/g,"~").replace(/-/g,".").replace(/~/g,"-")+location.pathname+location.hash:location.href;
-  location.href=l=="id"?asli:`https://translate.google.com/translate?sl=id&tl=${l}&u=${encodeURIComponent(asli)}`;
+  location.href=l=="en"?asli:`https://translate.google.com/translate?sl=en&tl=${l}&u=${encodeURIComponent(asli)}`;
 };
 addEventListener("click",e=>{if(!e.target.closest("#lb,#lm"))tutupBahasa()});
 addEventListener("keydown",e=>{if(e.key=="Escape")tutupBahasa()});
 addEventListener("scroll",spy,{passive:true});
 addEventListener("hashchange",route);
 const bingkai=document.createElement("iframe");bingkai.hidden=true;
-const tunggu=setTimeout(()=>{$("doc").innerHTML='<p class="note">Isi dokumentasi tidak termuat. Pastikan doc.html berada satu folder dengan index.html.</p>'},6000);
+const tunggu=setTimeout(()=>{$("doc").innerHTML='<p class="note">Documentation did not load. Make sure doc.html is in the same folder as index.html.</p>'},6000);
 addEventListener("message",e=>{
   if(e.source!==bingkai.contentWindow||!e.data?.quelangDoc)return;
   clearTimeout(tunggu);
@@ -219,7 +219,7 @@ addEventListener("message",e=>{
     el.querySelectorAll('script[type="text/plain"]').forEach(sc=>{
       const c=sc.textContent.replace(/^\n+|\s+$/g,"");kode+=c+" ";
       const box=document.createElement("div");box.className="box";
-      box.innerHTML=`<pre class="notranslate" translate="no">${hl(c)}</pre><button class="copy">Salin</button>`;
+      box.innerHTML=`<pre class="notranslate" translate="no">${hl(c)}</pre><button class="copy">Copy</button>`;
       sc.replaceWith(box);
     });
     return[el.id,judul,el.innerHTML,kode,petunjuk];
