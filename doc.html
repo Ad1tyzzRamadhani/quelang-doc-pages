@@ -33,23 +33,37 @@ int main() {
 <h2>Get started</h2>
 <p>Install <code>git</code>, the <code>binutils</code> assembler and linker, and the <code>g++</code> C++ compiler. Then install smith first, followed by the compiler tools.</p>
 <h2>Termux installation</h2>
-<script type="text/plain"># 1. install smith
+<script type="text/plain"># Install smith
+pkg update && pkg upgrade -y
+pkg install binutils
+pkg install clang
 curl -L -o build.sh https://raw.githubusercontent.com/Ad1tyzzRamadhani/smith/main/build.sh
 chmod +x build.sh
 export PATH=$PREFIX/bin/
 ./build.sh
 </script>
+<h2>Ubuntu installation</h2>
+<script type="text/plain"># Install smith
+sudo apt update
+sudo apt install -y binutils
+sudo apt install -y build-essential
+curl -L -o build.sh https://raw.githubusercontent.com/Ad1tyzzRamadhani/smith/main/build.sh
+chmod +x build.sh
+export PATH=/usr/bin/
+./build.sh
+</script>
 
+<h2>Compiler tools installation</h2>
 <script type="text/plain">
-# 2. install tools compiler
+# Install tools compiler
 smith get compiler
 smith status
 
-# 3. make new project
+# Make new project
 smith make project_name
 cd nama_projek
 
-# 4. check compiler version
+# Check compiler version
 qc version
 </script>
 <p class="note"><b>Note:</b> The build commands are not stable yet and only support installation on Termux (Android).</p>
