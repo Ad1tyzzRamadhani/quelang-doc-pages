@@ -60,6 +60,8 @@ nav pre{margin:0 8px;padding:10px;font-size:11.5px}
 .pk{color:var(--fg)}.pk b{color:var(--blue)}.pk img{width:44px;height:44px;border-radius:50%;background:var(--soft)}
 .pk>div{flex:1;min-width:180px}.pk p{margin:2px 0;font-size:14px}.pk small{color:var(--mut)}
 .ver{font-size:12px;background:var(--sel);color:var(--blue);border-radius:12px;padding:2px 8px}
+h3{font:500 18px "Google Sans",Roboto,sans-serif;margin:24px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left}th{background:var(--soft)}
 @media(min-width:861px){body.shut nav{display:none}body.shut main{margin-left:0}}
 @media(max-width:860px){nav{display:none;z-index:2;width:80%}body.open nav{display:block}main{margin-left:0;padding:24px 16px 30vh}header b{font-size:16px}.tabs a{padding:8px 9px;font-size:13px}#lb span{display:none}}
 </style>
@@ -78,196 +80,17 @@ nav pre{margin:0 8px;padding:10px;font-size:11.5px}
 <script>
 /* ===== EDIT DI SINI ===== */
 // Berita utama: [judul, isi]. Cukup tulis dalam bahasa Indonesia.
-const BERITA=["Informasi terbaru","QueLang masih dalam pengembangan, versi saat ini baru mendukung target arsitektur arm64 Android/Linux. Dokumentasi ini akan diperbarui mengikuti repositori."];
-// Catatan per bagian: id_bagian:"teks"
-const CATATAN={
-mulai:"Perintah build masih belum stabil dan baru mendukung instalasi di termux android.",
-memori:"Kode level rendah bisa berbahaya. Uji di program kecil dulu."};
+const BERITA=["Informasi terbaru","QueLang masih dalam pengembangan. Dokumentasi ini akan diperbarui mengikuti repositori."];
 // Pilihan bahasa: [kode Google, nama]
 const BAHASA=[["id","Indonesia"],["en","English"],["ms","Melayu"],["jw","Basa Jawa"],["su","Basa Sunda"],["ja","日本語"],["zh-CN","中文"],["ko","한국어"],["ar","العربية"]];
 // Tautan komunitas: [nama, alamat]. Alamat kosong = belum tersedia.
-const KOMUNITAS=[["Discord","https://discord.gg/sjqSywEJP"],["GitHub","https://github.com/Ad1tyzzRamadhani"],["Telegram",""],["Forum",""]];
+const KOMUNITAS=[["Discord",""],["GitHub","https://github.com/Ad1tyzzRamadhani/quelang"],["Telegram",""],["Forum",""]];
 // Paket di luar pencarian otomatis, format "pemilik/repo"
 const PAKET_TAMBAHAN=[];
 /* ===== AKHIR BAGIAN EDIT ===== */
 
-// [id, judul, teks, kode, petunjuk]
-const S=[
-["intro",
-"Pengenalan",
-"QueLang adalah bahasa pemrograman buatan Aditya Ramadhani. Kompilernya ditulis dalam C++ dan berlisensi MIT. Sintaksnya akrab bagi pengguna C. Dokumentasi ini mengikuti grammar parser; perilaku saat program berjalan bisa berbeda. <a href='https://github.com/Ad1tyzzRamadhani/quelang'>Lihat repositori</a>.",
-`# Contoh pertama / first example
-int add(int a, int b) {
-    return a + b;
-}
-
-int main() {
-    int hasil = add(2, 3);
-    return 0;
-}`,
-"Contoh di sini disusun dari grammar dan belum diuji dengan kompiler."],
-["mulai",
-"Mulai dan instalasi",
-"Install <code>git</code>, assembler dan linker <code>binutils</code> serta kompiler C++ <code>g++</code>. Ikuti langkah berurutan: install smith terlebih dahulu, lalu install tools compiler.",
-`# 1. install smith
-curl -L -o build.sh "https://githubusercontent.com/Ad1tyzzRamadhani/smith/build.sh"
-chmod +x build.sh
-./build.sh
-
-# 2. install tools compiler
-smith get compiler
-
-# 3. buat projek baru
-smith make nama_projek
-cd nama_projek`,
-"Opsi baris perintah kompiler bisa dilihat di main.cpp."],
-["pipeline",
-"Alur kompilasi",
-"Pengguna menulis perintah <code>qc main.q -o main</code>.Kompiler membaca sumber, lalu menjalankan lexer, parser, analisis semantik, lowering AST, lowering IR, assembler dan linker dengan output binary, lalu eksekusi dengan <code>./main</code>.",
-"",
-"Berkas utama: main.cpp, lexer.cpp, parser*.cpp, semantic.cpp, lowering.cpp, codegen.cpp."],
-["dasar",
-"Komentar dan import",
-"<code>#</code> untuk komentar satu baris dan <code>## ... ##</code> untuk blok. Ada tiga bentuk import: sumber, objek (<code>import*</code>), dan assembly (<code>import(asm)</code>).",
-`## Komentar blok
-   block comment ##
-# Komentar baris
-
-import puts # Import dari library
-import "util.q"
-import* "math.o"
-import(asm) "start.s"`,
-"Setiap import diakhiri baris baru, tanpa titik koma."],
-["tipe",
-"Tipe dan variabel",
-"Tipe dasar: <code>char short int long</code> beserta versi <code>un...</code>, <code>float double bool void usize isize</code>. Qualifier: <code>const volatile mutable</code>. Konversi memakai <code>as</code>.",
-`int umur = 20;
-const char* nama = "Que";
-unlong mask = 0xFF_00;
-mutable []int data = new [4]int;
-[]int borrowed = data; # Borrowed read only
-[3]int angka = [4, 5, 6];
-long besar = umur as long;
-int kecil = besar as int : 12;`,
-"Literal angka boleh memakai _ sebagai pemisah, misalnya 1_000_000."],
-["fungsi",
-"Fungsi ,lambda dan wrap",
-"Parameter boleh punya nilai bawaan. Pengubah fungsi: <code>static</code> dan <code>noreturn</code>. <code>public</code> membuka akses. Lambda bisa menangkap variabel.",
-`wrap((int)(int,int)* fn)
-int wrapper(int a, int b) {
-    a += 2; b += 2;
-    return fn(a, b);
-}
-
-@wrapper
-public int tambah(int a, int b = 1) {
-    return a + b;
-}
-
-int main() {
-    int total = 0;
-    (int)(int)* kuadrat = lambda(int x) int {
-        return x * x;
-    };
-    (void)(int)* simpan = lambda[&total](int x) {
-        total += x;
-    };
-    simpan(kuadrat(3));
-    return total;
-}`,
-"Tipe pointer fungsi ditulis (Hasil)(Parameter)*."],
-["data",
-"Struct, enum, interface",
-"Struct dapat mewarisi satu Interface, Interface contract juga bisa menggunakan field. Tersedia juga <code>union</code>, <code>enum</code>, <code>interface</code>, <code>namespace</code>, dan <code>wrap</code>.",
-`interface Bentuk {
-    int luas;
-    int luas() const;
-}
-struct Persegi: Bentuk {
-    int panjang, lebar;
-    public void luas() const { 
-        ##..implementasi..##
-    };
-}
-struct Lingkaran: Bentuk {
-    int diameter;
-    public void luas() const { 
-        ##..implementasi..##
-    };
-}
-union Nilai { int i; float f; }
-enum Warna { Merah, Hijau = 5, Biru }
-namespace geo {
-    int nol() { return 0; }
-}
-Titik asal = Titik{ x: 0, y: geo::nol() };`,
-"Deklarasi struct tidak perlu titik koma setelah kurung kurawal."],
-["alur",
-"Kontrol alur",
-"Tersedia <code>if / elif / else</code>, <code>for ... in ... where</code>, <code>while</code>, <code>do ... while</code>, <code>switch</code>, <code>break</code>, <code>continue</code>, serta label dengan <code>jumpto</code>.",
-`for (int i in range(from, to) where i % 2 == 0) {
-    total += i;
-}
-
-for (char v in arr where v != 0) {
-    #..code
-}
-
-if (total > 5) total = 5;
-elif (total < 0) total = 0;
-else total += 1;
-
-switch (total) {
-    case 1: break;
-    default: jumpto selesai;
-}
-selesai: ;`],
-["operator",
-"Operator",
-"Urutan prioritas dari tinggi ke rendah: postfix (<code>. -> ?-> () []</code>), <code>as</code>, unary (<code>+ - ! not ~ * & move</code>), <code>* / %</code>, <code>+ -</code>, geser, perbandingan, kesetaraan, <code>&</code>, <code>^</code>, <code>|</code>, <code>and or xor</code>, <code>??</code>, ternary, penugasan.",
-`bool ok = (a > 0 and b > 0) or c;
-int x = ptr ?-> nilai ?? 0;
-int y = ok ? x : -x;`,
-"and, or, dan xor setingkat. Pakai tanda kurung agar maksudnya jelas."],
-["memori",
-"Memori",
-"<code>new</code> mengalokasikan, <code>drop</code> dan <code>wipe</code> adalah statement pelepasan atau pembersihan, <code>move</code> menandai perpindahan, <code>unsafe</code> membungkus kode berisiko, dan <code>&lt;-</code> mengalirkan data ke array.",
-`Titik* p = new Titik;
-int* buf = new [8](4); # Mengalokasikan 8 array dengan size 4 * 8 atau setiap indexnya berukuran 4 byte.
-buf <- 1 <- 2 <- 3; # array stream untuk push value ke pointers atau arrays.
-wipe p;
-drop p;
-drop[8] buf;`,
-"Cek repositori untuk perbedaan perilaku drop dan wipe."],
-["error",
-"Penanganan error",
-"Fungsi menyatakan tipe lemparan dengan <code>throw</code>. Panggil dengan <code>try</code> dan tangkap dengan <code>do ... catch</code>.",
-`int bagi(int a, int b) throw int {
-    if (b == 0) throw 1;
-    return a / b;
-}
-
-# untuk penggunaan catch dengan value bukan pointers, harus memiliki value awal atau di inisialisasi.
-int main() {
-    do {
-        int r = try bagi(4, 0);
-    } catch (int e = 0) {
-        return e;
-    }
-    return 0;
-}`,
-"catch wajib menerima deklarasi variabel, misalnya int e."],
-["ekosistem",
-"Ekosistem",
-"Repositori terkait: <a href=\"https://github.com/Ad1tyzzRamadhani/qrt\">qrt</a>, <a href=\"https://github.com/Ad1tyzzRamadhani/puts\">puts</a>, <a href=\"https://github.com/Ad1tyzzRamadhani/libq\">libq</a>, <a href=\"https://github.com/Ad1tyzzRamadhani/libq-qc\">libq-qc</a>, <a href=\"https://github.com/Ad1tyzzRamadhani/smith\">smith</a>. qrt adalah runtime standar, puts library puts, dan smith package manager resmi.",
-"",
-"Contoh lain mungkin ada di folder examples pada libq-qc."],
-["tentang",
-"Tentang komunitas",
-"[Tulis di sini: siapa komunitas QueLang, tujuannya, dan cara ikut berkontribusi.]",
-"",
-""]];
-
+// Isi dokumentasi ada di doc.html
+let S=[];
 const pageOf=id=>["mulai","tentang","paket"].includes(id)?id:"docs";
 let page;
 const $=i=>document.getElementById(i);
@@ -278,6 +101,7 @@ const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const load=k=>{try{return localStorage.getItem(k)}catch{return null}};
 
 function route(){
+  if(!S.length)return;
   const p=pageOf(location.hash.slice(1));
   if(p!==page){page=p;render()}
   const t=$(location.hash.slice(1));
@@ -294,7 +118,7 @@ srcurl = "https://github.com/user/repo"</pre></details>`;
   const cards=[["#mulai","Mulai","Instalasi dan program pertama"],["#tipe","Sintaks","Tipe, fungsi, dan kontrol alur"],["#tentang","Komunitas","Tentang dan tautan komunitas"]];
   const home=page=="docs";
   const paket=`<h1>Paket</h1><p>Library QueLang dari repositori GitHub yang memiliki berkas <code>meta.crof</code>.</p><input id="pq" type="search" placeholder="Cari paket, author, atau owner"><div id="pl"></div>`;
-  $("doc").innerHTML=(home?`<div class="news"><b>${esc(BERITA[0])}</b><p>${esc(BERITA[1])}</p></div><h1>Dokumentasi QueLang</h1>`:"")+(home?`<div class="cards">${cards.map(([u,n,d])=>`<a href="${u}"><b>${n}</b>${d}</a>`).join("")}</div>`:"")+(page=="paket"?paket:"")+S.filter(s=>pageOf(s[0])==page).map(s=>`<section id="${s[0]}"><h2>${s[1]}</h2><p>${s[2]}</p>${s[3]?`<div class="box"><pre class="notranslate" translate="no">${hl(s[3])}</pre><button class="copy">Salin</button></div>`:""}${CATATAN[s[0]]?`<p class="note"><b>Catatan:</b> ${CATATAN[s[0]]}</p>`:""}</section>`).join("");
+  $("doc").innerHTML=(home?`<div class="news"><b>${esc(BERITA[0])}</b><p>${esc(BERITA[1])}</p></div><h1>Dokumentasi QueLang</h1>`:"")+(home?`<div class="cards">${cards.map(([u,n,d])=>`<a href="${u}"><b>${n}</b>${d}</a>`).join("")}</div>`:"")+(page=="paket"?paket:"")+S.filter(s=>pageOf(s[0])==page).map(s=>`<section id="${s[0]}"><h2>${s[1]}</h2>${s[2]}</section>`).join("");
   document.querySelectorAll("code").forEach(c=>{c.translate=false;c.classList.add("notranslate")});
   if(page=="paket"){pk();loadPk()}
   find();mark();spy();
@@ -341,7 +165,7 @@ function mark(){
 }
 function find(){
   const v=$("q").value.trim().toLowerCase();
-  $("hits").innerHTML=v.length<2?"":S.filter(s=>[s[1],s[2],s[3],CATATAN[s[0]]||""].join(" ").replace(/<\/?[a-z][^>]*>/gi,"").toLowerCase().includes(v)||$(s[0])?.textContent.toLowerCase().includes(v)).map(s=>`<a href="#${s[0]}">${s[1]}</a>`).join("")||"Tidak ditemukan";
+  $("hits").innerHTML=v.length<2?"":S.filter(s=>[s[1],s[2],s[3]].join(" ").replace(/<\/?[a-z][^>]*>/gi,"").toLowerCase().includes(v)||$(s[0])?.textContent.toLowerCase().includes(v)).map(s=>`<a href="#${s[0]}">${s[1]}</a>`).join("")||"Tidak ditemukan";
 }
 function spy(){
   let cur=document.querySelector("section")?.id;
@@ -383,7 +207,26 @@ addEventListener("click",e=>{if(!e.target.closest("#lb,#lm"))tutupBahasa()});
 addEventListener("keydown",e=>{if(e.key=="Escape")tutupBahasa()});
 addEventListener("scroll",spy,{passive:true});
 addEventListener("hashchange",route);
-route();
+const bingkai=document.createElement("iframe");bingkai.hidden=true;
+const tunggu=setTimeout(()=>{$("doc").innerHTML='<p class="note">Isi dokumentasi tidak termuat. Pastikan doc.html berada satu folder dengan index.html.</p>'},6000);
+addEventListener("message",e=>{
+  if(e.source!==bingkai.contentWindow||!e.data?.quelangDoc)return;
+  clearTimeout(tunggu);
+  const t=document.createElement("template");t.innerHTML=e.data.quelangDoc;
+  S=[...t.content.querySelectorAll("section")].map(el=>{
+    const ambil=q=>{const x=el.querySelector(q);const v=x?x.innerHTML:"";x?.remove();return v};
+    const judul=ambil("h2"),petunjuk=ambil(".petunjuk");let kode="";
+    el.querySelectorAll('script[type="text/plain"]').forEach(sc=>{
+      const c=sc.textContent.replace(/^\n+|\s+$/g,"");kode+=c+" ";
+      const box=document.createElement("div");box.className="box";
+      box.innerHTML=`<pre class="notranslate" translate="no">${hl(c)}</pre><button class="copy">Salin</button>`;
+      sc.replaceWith(box);
+    });
+    return[el.id,judul,el.innerHTML,kode,petunjuk];
+  });
+  page=undefined;route();
+});
+bingkai.src="doc.html";document.body.append(bingkai);
 </script>
 </body>
 </html>
