@@ -31,29 +31,25 @@ int main() {
 
 <section id="mulai">
 <h2>Mulai dan instalasi</h2>
-<p>Siapkan <code>git</code> dan kompiler C++ (misalnya <code>g++</code>). Ikuti langkah berurutan: bangun kompiler QueLang, bangun alat <a href='https://github.com/Ad1tyzzRamadhani/Cuick-Representation-Utils-CRU'>cru</a>, lalu tulis program pertama.</p>
-<script type="text/plain"># 1. QueLang
-git clone https://github.com/Ad1tyzzRamadhani/quelang.git
-cd quelang
-g++ -std=c++17 *.cpp -o quelang
-cd ..
+<p>Install <code>git</code>, assembler dan linker <code>binutils</code> serta kompiler C++ <code>g++</code>. Ikuti langkah berurutan: install smith terlebih dahulu, lalu install tools compiler.</p>
+<script type="text/plain"># 1. install smith
+curl -L -o build.sh "https://githubusercontent.com/Ad1tyzzRamadhani/smith/build.sh"
+chmod +x build.sh
+./build.sh
 
-# 2. cru
-git clone https://github.com/Ad1tyzzRamadhani/Cuick-Representation-Utils-CRU.git cru-src
-cd cru-src
-g++ -std=c++17 *.cpp -o cru
-export PATH="$PWD:$PATH"
-cd ..
+# 2. install tools compiler
+smith get compiler
 
-# 3. hello.q
-printf 'int main() {\n    return 0;\n}\n' > hello.q</script>
-<p class="note"><b>Catatan:</b> Perintah build ini perkiraan dari susunan berkas C++ di repositori, bukan petunjuk resmi, dan belum dicoba.</p>
+# 3. buat projek baru
+smith make nama_projek
+cd nama_projek</script>
+<p class="note"><b>Catatan:</b> Perintah build masih belum stabil dan baru mendukung instalasi di termux android.</p>
 <div class="petunjuk">Opsi baris perintah kompiler bisa dilihat di main.cpp.</div>
 </section>
 
 <section id="pipeline">
 <h2>Alur kompilasi</h2>
-<p>Kompiler membaca sumber, lalu menjalankan lexer, parser, analisis semantik, lowering AST, dan codegen. Hasilnya CRU IR (<code>.cro</code>), yang diteruskan ke alat eksternal <code>cru</code> untuk assembly dan linking. Directive diproses oleh linker directive.</p>
+<p>Pengguna menulis perintah <code>qc main.q -o main</code>.Kompiler membaca sumber, lalu menjalankan lexer, parser, analisis semantik, lowering AST, lowering IR, assembler dan linker dengan output binary, lalu eksekusi dengan <code>./main</code>.</p>
 <div class="petunjuk">Berkas utama: main.cpp, lexer.cpp, parser*.cpp, semantic.cpp, lowering.cpp, codegen.cpp.</div>
 </section>
 
@@ -62,6 +58,9 @@ printf 'int main() {\n    return 0;\n}\n' > hello.q</script>
 <p><code>#</code> untuk komentar satu baris dan <code>## ... ##</code> untuk blok. Ada tiga bentuk import: sumber, objek (<code>import*</code>), dan assembly (<code>import(asm)</code>).</p>
 <script type="text/plain">## Komentar blok
    block comment ##
+# Komentar baris
+
+import puts # Import dari library
 import "util.q"
 import* "math.o"
 import(asm) "start.s"</script>
@@ -74,7 +73,8 @@ import(asm) "start.s"</script>
 <script type="text/plain">int umur = 20;
 const char* nama = "Que";
 unlong mask = 0xFF_00;
-int data[3] = {1, 2, 3};
+mutable []int data = new [4]int;
+[]int borrowed = data; # Borrowed read only
 [3]int angka = [4, 5, 6];
 long besar = umur as long;
 int kecil = besar as int : 12;</script>
@@ -97,18 +97,25 @@ int kecil = besar as int : 12;</script>
 </section>
 
 <section id="fungsi">
-<h2>Fungsi dan lambda</h2>
+<h2>Fungsi ,lambda dan wrap</h2>
 <p>Parameter boleh punya nilai bawaan. Pengubah fungsi: <code>static</code> dan <code>noreturn</code>. <code>public</code> membuka akses. Lambda bisa menangkap variabel.</p>
-<script type="text/plain">public int tambah(int a, int b = 1) {
+<script type="text/plain">wrap((int)(int,int)* fn)
+int wrapper(int a, int b) {
+    a += 2; b += 2;
+    return fn(a, b);
+}
+
+@wrapper
+public int tambah(int a, int b = 1) {
     return a + b;
 }
 
 int main() {
     int total = 0;
-    (int)(int)* kuadrat = lambda (int x) -> int {
+    (int)(int)* kuadrat = lambda(int x) int {
         return x * x;
     };
-    (void)(int)* simpan = lambda [&total] (int x) {
+    (void)(int)* simpan = lambda[&total](int x) {
         total += x;
     };
     simpan(kuadrat(3));
@@ -119,25 +126,79 @@ int main() {
 
 <section id="data">
 <h2>Struct, enum, interface</h2>
-<p>Struct dapat mewarisi satu struct lain. Tersedia juga <code>union</code>, <code>enum</code>, <code>interface</code>, <code>namespace</code>, dan <code>wrap</code>.</p>
-<script type="text/plain">struct Titik { int x; int y; }
-struct Titik3 : Titik { int z; }
+<p>Struct dapat mewarisi satu Interface, Interface contract juga bisa menggunakan field. Tersedia juga <code>union</code>, <code>enum</code>, <code>interface</code>, <code>namespace</code>, dan <code>wrap</code>.</p>
+<script type="text/plain">interface Bentuk {
+    int luas;
+    int luas() const;
+}
+struct Persegi: Bentuk {
+    int panjang, lebar;
+    public void luas() const { 
+        ##..implementasi..##
+    };
+}
+struct Lingkaran: Bentuk {
+    int diameter;
+    public void luas() const { 
+        ##..implementasi..##
+    };
+}
 union Nilai { int i; float f; }
 enum Warna { Merah, Hijau = 5, Biru }
-interface Bentuk { int luas() const; }
 namespace geo {
     int nol() { return 0; }
 }
-wrap dobel(x) = x * 2;
-Titik asal = Titik{ x = 0, y = geo::nol() };</script>
+Titik asal = Titik{ x: 0, y: geo::nol() };</script>
 <div class="petunjuk">Deklarasi struct tidak perlu titik koma setelah kurung kurawal.</div>
+</section>
+
+<section id="pewarisan">
+<h2>Inheritance interface</h2>
+<p>Interface adalah kontrak yang diwarisi struct. Aturannya:</p>
+<ul>
+<li>Struct hanya bisa mewarisi <b>satu</b> interface.</li>
+<li>Struct hanya bisa mewarisi interface, bukan struct lain.</li>
+<li>Interface hanya bisa dipakai sebagai pointer, tidak bisa menjadi value di stack.</li>
+</ul>
+<svg viewBox="0 0 520 290" style="width:100%;max-width:520px;display:block;margin:16px auto" role="img" aria-label="Diagram: pointer Bentuk menunjuk ke interface Bentuk yang diwarisi struct Persegi dan Lingkaran" fill="var(--fg)" font-size="14" text-anchor="middle"><defs><marker id="panah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs><rect x="160" y="4" width="200" height="56" rx="8" fill="var(--sel)" stroke="var(--blue)"/><text x="260" y="27" font-weight="500">Bentuk*</text><text x="260" y="47" font-size="12" fill="var(--mut)">pointer (boleh)</text><rect x="160" y="110" width="200" height="56" rx="8" fill="var(--sel)" stroke="var(--blue)"/><text x="260" y="133" font-weight="500">interface Bentuk</text><text x="260" y="153" font-size="12" fill="var(--mut)">kontrak: field dan method</text><rect x="30" y="226" width="200" height="56" rx="8" fill="var(--sel)" stroke="var(--blue)"/><text x="130" y="249" font-weight="500">struct Persegi</text><text x="130" y="269" font-size="12" fill="var(--mut)">panjang, lebar</text><rect x="290" y="226" width="200" height="56" rx="8" fill="var(--sel)" stroke="var(--blue)"/><text x="390" y="249" font-weight="500">struct Lingkaran</text><text x="390" y="269" font-size="12" fill="var(--mut)">diameter</text><g stroke="var(--blue)" stroke-width="2" fill="none" marker-end="url(#panah)"><path d="M260 60V108"/><path d="M130 226V196H220V168"/><path d="M390 226V196H300V168"/></g></svg>
+<script type="text/plain">interface Hewan {
+    int kaki;
+    int suara() const;
+}
+
+struct Kucing: Hewan {
+    public int suara() const {
+        return 1;
+    }
+}
+
+int main() {
+    Kucing k;
+    Hewan* h = &k;      # BENAR: interface sebagai pointer
+    int s = h->suara();
+    return 0;
+}
+
+# SALAH: interface tidak bisa jadi value di stack
+# Hewan x;
+
+# SALAH: hanya boleh satu interface
+# struct A: Hewan, Benda { }
+
+# SALAH: struct tidak boleh mewarisi struct
+# struct B: Kucing { }</script>
+<div class="petunjuk">Satu struct, satu interface. Akses interface lewat pointer.</div>
 </section>
 
 <section id="alur">
 <h2>Kontrol alur</h2>
 <p>Tersedia <code>if / elif / else</code>, <code>for ... in ... where</code>, <code>while</code>, <code>do ... while</code>, <code>switch</code>, <code>break</code>, <code>continue</code>, serta label dengan <code>jumpto</code>.</p>
-<script type="text/plain">for (int i in [1, 2, 3, 4] where i % 2 == 0) {
+<script type="text/plain">for (int i in range(from, to) where i % 2 == 0) {
     total += i;
+}
+
+for (char v in arr where v != 0) {
+    #..code
 }
 
 if (total > 5) total = 5;
@@ -149,7 +210,7 @@ switch (total) {
     default: jumpto selesai;
 }
 selesai: ;</script>
-<div class="petunjuk">Menurut grammar, satu if hanya menerima satu elif.</div>
+<div class="petunjuk"></div>
 </section>
 
 <section id="operator">
@@ -165,14 +226,12 @@ int y = ok ? x : -x;</script>
 <h2>Memori</h2>
 <p><code>new</code> mengalokasikan, <code>drop</code> dan <code>wipe</code> adalah statement pelepasan atau pembersihan, <code>move</code> menandai perpindahan, <code>unsafe</code> membungkus kode berisiko, dan <code>&lt;-</code> mengalirkan data ke array.</p>
 <script type="text/plain">Titik* p = new Titik;
-int* buf = new [8] (4);
-unsafe {
-    buf <- 1 <- 2 <- 3;
-}
+int* buf = new [8](4); # Mengalokasikan 8 array dengan size 4 * 8 atau setiap indexnya berukuran 4 byte.
+buf <- 1 <- 2 <- 3; # array stream untuk push value ke pointers atau arrays.
 wipe p;
 drop p;
 drop[8] buf;</script>
-<p class="note"><b>Catatan:</b> Kode memori bisa berbahaya. Uji di program kecil dulu.</p>
+<p class="note"><b>Catatan:</b> Kode level rendah bisa berbahaya. Uji di program kecil dulu.</p>
 <div class="petunjuk">Cek repositori untuk perbedaan perilaku drop dan wipe.</div>
 </section>
 
@@ -184,10 +243,11 @@ drop[8] buf;</script>
     return a / b;
 }
 
+# untuk penggunaan catch dengan value bukan pointers, harus memiliki value awal atau di inisialisasi.
 int main() {
     do {
         int r = try bagi(4, 0);
-    } catch (int e) {
+    } catch (int e = 0) {
         return e;
     }
     return 0;
@@ -203,7 +263,24 @@ int main() {
 
 <section id="tentang">
 <h2>Tentang komunitas</h2>
-<p>[Tulis di sini: siapa komunitas QueLang, tujuannya, dan cara ikut berkontribusi.]</p>
+<p>[Tulis di sini: siapa komunitas QueLang dan bagaimana awal berdirinya.]</p>
+<h3>Visi dan tujuan</h3>
+<p>[Contoh: membangun bahasa level rendah yang mudah dipelajari, dikembangkan bersama.]</p>
+<h3>Cara berkontribusi</h3>
+<ul>
+<li>[Laporkan bug lewat GitHub Issues.]</li>
+<li>[Kirim pull request untuk kompiler, library, atau dokumentasi.]</li>
+<li>[Bagikan paket buatanmu dengan berkas meta.crof.]</li>
+</ul>
+<h3>Gabung</h3>
+<div class="cards">
+<a href="https://discord.gg/sjqSywEJP" target="_blank" rel="noopener"><b>Discord</b>[Tanya jawab dan diskusi]</a>
+<a href="https://github.com/Ad1tyzzRamadhani" target="_blank" rel="noopener"><b>GitHub</b>[Kode sumber dan issue]</a>
+<a href="#tentang"><b>Telegram</b>[Tautan segera hadir]</a>
+<a href="#tentang"><b>Forum</b>[Tautan segera hadir]</a>
+</div>
+<h3>Tim dan maintainer</h3>
+<p>[Nama] - [peran]</p>
 <div class="petunjuk"></div>
 </section>
 
