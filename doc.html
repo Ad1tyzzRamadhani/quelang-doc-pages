@@ -92,7 +92,7 @@ int kecil = besar as int : 12;</script>
 <tr><td><code>Pointer (T*)</code></td><td>8</td></tr>
 <tr><td><code>void</code></td><td>tidak punya ukuran</td></tr>
 </table>
-<p class="note"><b>Perlu dicek:</b> ukuran ini mengikuti kebiasaan C pada sistem 64-bit dan belum dicocokkan dengan kode kompiler QueLang. Pastikan dengan <code>sizeof</code>.</p>
+<p class="note"><b>Perhatian:</b> ukuran tipe di quelang sama di semua sistem operasi dan arsitektur. Pastikan dengan <code>sizeof()</code>.</p>
 <div class="petunjuk">Literal angka boleh memakai _ sebagai pemisah, misalnya 1_000_000.</div>
 </section>
 
@@ -127,17 +127,17 @@ int main() {
 <section id="data">
 <h2>Struct, enum, interface</h2>
 <p>Struct dapat mewarisi satu Interface, Interface contract juga bisa menggunakan field. Tersedia juga <code>union</code>, <code>enum</code>, <code>interface</code>, <code>namespace</code>, dan <code>wrap</code>.</p>
-<script type="text/plain">interface Bentuk {
+<script type="text/plain">interface Shape {
     int luas;
     int luas() const;
 }
-struct Persegi: Bentuk {
+struct Square: Shape {
     int panjang, lebar;
     public void luas() const { 
         ##..implementasi..##
     };
 }
-struct Lingkaran: Bentuk {
+struct Circle: Shape {
     int diameter;
     public void luas() const { 
         ##..implementasi..##
@@ -160,7 +160,7 @@ Titik asal = Titik{ x: 0, y: geo::nol() };</script>
 <li>Struct hanya bisa mewarisi interface, bukan struct lain.</li>
 <li>Interface hanya bisa dipakai sebagai pointer, tidak bisa menjadi value di stack.</li>
 </ul>
-<svg viewBox="0 0 520 290" style="width:100%;max-width:520px;display:block;margin:16px auto" role="img" aria-label="Diagram: pointer Bentuk menunjuk ke interface Bentuk yang diwarisi struct Persegi dan Lingkaran" fill="var(--fg)" font-size="14" text-anchor="middle"><defs><marker id="panah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs><rect x="160" y="4" width="200" height="56" rx="8" fill="var(--sel)" stroke="var(--blue)"/><text x="260" y="27" font-weight="500">Bentuk*</text><text x="260" y="47" font-size="12" fill="var(--mut)">pointer (boleh)</text><rect x="160" y="110" width="200" height="56" rx="8" fill="var(--sel)" stroke="var(--blue)"/><text x="260" y="133" font-weight="500">interface Bentuk</text><text x="260" y="153" font-size="12" fill="var(--mut)">kontrak: field dan method</text><rect x="30" y="226" width="200" height="56" rx="8" fill="var(--sel)" stroke="var(--blue)"/><text x="130" y="249" font-weight="500">struct Persegi</text><text x="130" y="269" font-size="12" fill="var(--mut)">panjang, lebar</text><rect x="290" y="226" width="200" height="56" rx="8" fill="var(--sel)" stroke="var(--blue)"/><text x="390" y="249" font-weight="500">struct Lingkaran</text><text x="390" y="269" font-size="12" fill="var(--mut)">diameter</text><g stroke="var(--blue)" stroke-width="2" fill="none" marker-end="url(#panah)"><path d="M260 60V108"/><path d="M130 226V196H220V168"/><path d="M390 226V196H300V168"/></g></svg>
+<svg viewBox="0 0 520 290" style="width:100%;max-width:520px;display:block;margin:16px auto" role="img" aria-label="Diagram: pointer Bentuk menunjuk ke interface Bentuk yang diwarisi struct Persegi dan Lingkaran" fill="var(--fg)" font-size="14" text-anchor="middle"><defs><marker id="panah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs><rect x="160" y="4" width="200" height="56" rx="8" fill="var(--sel)" stroke="var(--blue)"/><text x="260" y="27" font-weight="500">Shape*</text><text x="260" y="47" font-size="12" fill="var(--mut)">berbentuk pointer</text><rect x="160" y="110" width="200" height="56" rx="8" fill="var(--sel)" stroke="var(--blue)"/><text x="260" y="133" font-weight="500">interface Shape</text><text x="260" y="153" font-size="12" fill="var(--mut)">interface: field & method</text><rect x="30" y="226" width="200" height="56" rx="8" fill="var(--sel)" stroke="var(--blue)"/><text x="130" y="249" font-weight="500">struct Square</text><text x="130" y="269" font-size="12" fill="var(--mut)">panjang, lebar</text><rect x="290" y="226" width="200" height="56" rx="8" fill="var(--sel)" stroke="var(--blue)"/><text x="390" y="249" font-weight="500">struct Circle</text><text x="390" y="269" font-size="12" fill="var(--mut)">diameter</text><g stroke="var(--blue)" stroke-width="2" fill="none" marker-end="url(#panah)"><path d="M260 60V108"/><path d="M130 226V196H220V168"/><path d="M390 226V196H300V168"/></g></svg>
 <script type="text/plain">interface Hewan {
     int kaki;
     int suara() const;
