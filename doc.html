@@ -114,11 +114,11 @@ import(asm) "start.s"</script>
 <tr><td><code>float</code></td><td>4</td></tr>
 <tr><td><code>long, unlong</code></td><td>8</td></tr>
 <tr><td><code>double</code></td><td>8</td></tr>
-<tr><td><code>usize, isize</code></td><td>8</td></tr>
-<tr><td><code>Pointer (T*)</code></td><td>8</td></tr>
+<tr><td><code>usize, isize</code></td><td>Depends</td></tr>
+<tr><td><code>Pointer</code></td><td>Depends</td></tr>
 <tr><td><code>void</code></td><td>no size</td></tr>
 </table>
-<p class="note"><b>Note:</b> Type sizes in QueLang are the same on every operating system and architecture. Check with <code>sizeof()</code>.</p>
+<p class="note"><b>Note:</b> Fixed size types have a same size across all architecture or operating system. Pointers and usize/isize type size depends on architecture and operating system, <code>2 byte in 16-bit system, 4 byte in 32-bit system, and 8 byte in 64-bit system</code> . Check with <code>sizeof()</code>.</p>
 <div class="petunjuk">Number literals may use _ as a separator, e.g. 1_000_000.</div>
 </section>
 
