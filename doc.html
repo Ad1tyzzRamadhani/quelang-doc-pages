@@ -36,6 +36,7 @@ int main() {
 <script type="text/plain"># 1. install smith
 curl -L -o build.sh https://raw.githubusercontent.com/Ad1tyzzRamadhani/smith/main/build.sh
 chmod +x build.sh
+export PATH=$PREFIX/bin/
 ./build.sh
 </script>
 
@@ -44,9 +45,13 @@ chmod +x build.sh
 smith get compiler
 smith status
 
-# 3. buat projek baru
-smith make nama_projek
-cd nama_projek</script>
+# 3. make new project
+smith make project_name
+cd nama_projek
+
+# 4. check compiler version
+qc version
+</script>
 <p class="note"><b>Note:</b> The build commands are not stable yet and only support installation on Termux (Android).</p>
 <div class="petunjuk">See main.cpp for the compiler's command-line options.</div>
 </section>
@@ -152,8 +157,9 @@ newuser = new User("Name");
 <h2>Arrays</h2>
 <h3>Literal (fixed size)</h3>
 <script type="text/plain">[3]int angka = [4, 5, 6];
-[2][3]int data = [[1, 2, 3],[4, 5, 6]];</script>
+[2][3]int data = [[1, 2, 3],[4, 5, 6]];
 int num = data[0][2];
+</script>
 <h3>Dynamic</h3>
 <p>Dynamic arrays are allocated with <code>new</code> or other allocator and released with <code>drop</code>. unsized array <code>[]int</code> its same as pointers to arrays value.</p>
 <script type="text/plain">mutable []int data = new [4]int;
