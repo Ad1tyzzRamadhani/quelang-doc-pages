@@ -76,10 +76,11 @@ smith get compiler
 <section id="pustaka">
 <h2>Library</h2>
 <p>Tell the compiler where libraries live in one of two ways: create a <code>config.crof</code> file locally, or export <code>Q_LIB_PATH</code>.</p>
-<h3>config.crof</h3>
+<h3>Use local library config.crof</h3>
 <script type="text/plain">libpath="/library/path"</script>
-<h3>Environment variable</h3>
+<h3>Global library</h3>
 <script type="text/plain">export Q_LIB_PATH="/path/to/libraries"</script>
+<script type="text/plain">qc main.q -o main -globalib</script>
 <h3>Library installation</h3>
 <script type="text/plain">
 # search library from keyword
@@ -194,7 +195,7 @@ newuser = new User("Name");
 [2][3]int data = [[1, 2, 3],[4, 5, 6]];
 int num = data[0][2];
 </script>
-<p class="note"><b>Note:</b>Floating type array still unstable, for now user cannot use floating type array.</p>
+<p class="note"><b>Note:</b> Floating type array still unstable, for now user cannot use floating type array.</p>
 <div class="petunjuk"></div>
 <h3>Dynamic</h3>
 <p>Dynamic arrays are allocated with <code>new</code> or other allocator and released with <code>drop</code>. unsized array <code>[]int</code> its same as pointers to arrays value.</p>
