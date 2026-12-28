@@ -110,8 +110,8 @@ mutable int counter = 0;</script>
 </section>
 
 <section id="pointer">
-<h2>Pointers and ownership</h2>
-<p>Every value has exactly <b>one owner</b>. Pointers are written with <code>*</code>.</p>
+<h2>Pointers, Reference and ownership</h2>
+<p>Every pointers has exactly <b>one owner</b>. Pointers are written with <code>*</code>.</p>
 <h3>Mutable</h3>
 <p>A <code>mutable</code> variable can be changed, and many variables can borrow it at once.</p>
 <h3>Borrowed</h3>
@@ -119,6 +119,20 @@ mutable int counter = 0;</script>
 <script type="text/plain">mutable []int data = new [4]int;
 []int a = data;   # borrowed, read-only
 []int b = data;   # many borrows are allowed
+int** c = &data;  # borrowed, read-only
+
+mutable User* usr = new User("Adit");
+char* name = usr->name; # borrowed, name lifetime is same with usr lifetime.
+
+# WRONG: a field cannot move alone.
+char* name = move usr->name;
+
+# CORRECT: must move with the object.
+mutable User* newuser = move usr; 
+setuser(move newuser);
+
+# WRONG: using moved value, semantic error.
+newuser = new User("Name");
 
 # WRONG: a borrowed variable cannot do these
 # a = b;
@@ -134,12 +148,19 @@ mutable int counter = 0;</script>
 <h2>Arrays</h2>
 <h3>Literal (fixed size)</h3>
 <script type="text/plain">[3]int angka = [4, 5, 6];
-int data[3] = {1, 2, 3};</script>
+[2][3]int data = [[1, 2, 3],[4, 5, 6]];</script>
+int num = data[0][2];
 <h3>Dynamic</h3>
-<p>Dynamic arrays are allocated with <code>new</code> and released with <code>drop</code>.</p>
+<p>Dynamic arrays are allocated with <code>new</code> or other allocator and released with <code>drop</code>. unsized array <code>[]int</code> its same as pointers to arrays value.</p>
 <script type="text/plain">mutable []int data = new [4]int;
-data <- 1 <- 2 <- 3;   # array stream
-drop data;</script>
+*data <- 1 <- 2 <- 3;   # array stream
+drop [4]data;
+
+# WRONG: plain pointers cannot access with index. 
+mutable int** arr;
+*arr[0] = 20; # Error
+</script>
+
 <div class="petunjuk"></div>
 </section>
 
@@ -148,7 +169,9 @@ drop data;</script>
 <p>Casts use <code>as</code> and are always <b>explicit</b>. There is no implicit conversion, even between integers: <code>int</code> to <code>long</code> still needs a cast.</p>
 <script type="text/plain">int umur = 20;
 long besar = umur as long;
-int kecil = besar as int : 12;   # with bit width
+struct Data { int v : 12; }
+Data data;
+data.v = besar as int : 12;   # with bit width
 
 # WRONG: implicit conversion
 # long x = umur;</script>
@@ -223,7 +246,10 @@ Titik asal = Titik{ x: 0, y: geo::nol() };</script>
 <section id="enum">
 <h2>Enum</h2>
 <p>An enum is a list of named constants. A value can be set explicitly.</p>
-<script type="text/plain">enum Warna { Merah, Hijau = 5, Biru }</script>
+<script type="text/plain">
+enum Warna { Merah, Hijau = 5, Biru }
+Warna warna = Warna.Merah;
+if (warna == Warna.Merah) { ... }</script>
 <div class="petunjuk"></div>
 </section>
 
