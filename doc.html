@@ -65,19 +65,39 @@ cd nama_projek
 
 # Check compiler version
 qc version
+
+# update compiler tools
+smith get compiler
 </script>
 <p class="note"><b>Note:</b>Current instalation only support Ubuntu and Termux.</p>
 <div class="petunjuk">See main.cpp for the compiler's command-line options.</div>
 </section>
 
 <section id="pustaka">
-<h2>Library source path</h2>
+<h2>Library</h2>
 <p>Tell the compiler where libraries live in one of two ways: create a <code>config.crof</code> file locally, or export <code>Q_LIB_PATH</code>.</p>
 <h3>config.crof</h3>
-<script type="text/plain"># config.crof (in your local project)
-# add your library source path here</script>
+<script type="text/plain">libpath="/library/path"</script>
 <h3>Environment variable</h3>
 <script type="text/plain">export Q_LIB_PATH="/path/to/libraries"</script>
+<h3>Library installation</h3>
+<script type="text/plain">
+# search library from keyword
+smith grep <keyword>
+
+# search for a certain number of libraries
+smith grep -cnt <number> <keyword>
+
+# install library use github repository url
+smith install <url>
+
+# check installed library
+smith ls
+smith list
+
+# delete installed library
+smith drop <pacname>
+</script>
 <div class="petunjuk"></div>
 </section>
 
