@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Isi Dokumentasi QueLang</title>
+<title>QueLang Documentation Content</title>
 </head>
 <body>
 <!--
@@ -15,8 +15,8 @@ CARA MENGUBAH ISI
 <main id="isi">
 
 <section id="intro">
-<h2>Pengenalan</h2>
-<p>QueLang adalah bahasa pemrograman buatan Aditya Ramadhani. Kompilernya ditulis dalam C++ dan berlisensi MIT. Sintaksnya akrab bagi pengguna C. Dokumentasi ini mengikuti grammar parser; perilaku saat program berjalan bisa berbeda. <a href='https://github.com/Ad1tyzzRamadhani/quelang'>Lihat repositori</a>.</p>
+<h2>Introduction</h2>
+<p>QueLang is a programming language by Aditya Ramadhani. Its compiler is written in C++ under the MIT license. The syntax feels familiar to C users. These docs follow the parser grammar; runtime behaviour may differ. <a href='https://github.com/Ad1tyzzRamadhani/quelang'>View the repository</a>.</p>
 <script type="text/plain"># Contoh pertama / first example
 int add(int a, int b) {
     return a + b;
@@ -26,12 +26,12 @@ int main() {
     int hasil = add(2, 3);
     return 0;
 }</script>
-<div class="petunjuk">Contoh di sini disusun dari grammar dan belum diuji dengan kompiler.</div>
+<div class="petunjuk">Examples are illustrative and have not been compiled for these docs.</div>
 </section>
 
 <section id="mulai">
-<h2>Mulai dan instalasi</h2>
-<p>Install <code>git</code>, assembler dan linker <code>binutils</code> serta kompiler C++ <code>g++</code>. Ikuti langkah berurutan: install smith terlebih dahulu, lalu install tools compiler.</p>
+<h2>Get started</h2>
+<p>Install <code>git</code>, the <code>binutils</code> assembler and linker, and the <code>g++</code> C++ compiler. Then install smith first, followed by the compiler tools.</p>
 <script type="text/plain"># 1. install smith
 curl -L -o build.sh "https://githubusercontent.com/Ad1tyzzRamadhani/smith/build.sh"
 chmod +x build.sh
@@ -43,19 +43,30 @@ smith get compiler
 # 3. buat projek baru
 smith make nama_projek
 cd nama_projek</script>
-<p class="note"><b>Catatan:</b> Perintah build masih belum stabil dan baru mendukung instalasi di termux android.</p>
-<div class="petunjuk">Opsi baris perintah kompiler bisa dilihat di main.cpp.</div>
+<p class="note"><b>Note:</b> The build commands are not stable yet and only support installation on Termux (Android).</p>
+<div class="petunjuk">See main.cpp for the compiler's command-line options.</div>
+</section>
+
+<section id="pustaka">
+<h2>Library source path</h2>
+<p>Tell the compiler where libraries live in one of two ways: create a <code>config.crof</code> file locally, or export <code>Q_LIB_PATH</code>.</p>
+<h3>config.crof</h3>
+<script type="text/plain"># config.crof (in your local project)
+# add your library source path here</script>
+<h3>Environment variable</h3>
+<script type="text/plain">export Q_LIB_PATH="/path/to/libraries"</script>
+<div class="petunjuk"></div>
 </section>
 
 <section id="pipeline">
-<h2>Alur kompilasi</h2>
-<p>Pengguna menulis perintah <code>qc main.q -o main</code>.Kompiler membaca sumber, lalu menjalankan lexer, parser, analisis semantik, lowering AST, lowering IR, assembler dan linker dengan output binary, lalu eksekusi dengan <code>./main</code>.</p>
-<div class="petunjuk">Berkas utama: main.cpp, lexer.cpp, parser*.cpp, semantic.cpp, lowering.cpp, codegen.cpp.</div>
+<h2>Compilation flow</h2>
+<p>You run <code>qc main.q -o main</code>. The compiler reads the source, runs the lexer, parser, semantic analysis, AST lowering, IR lowering, assembler and linker to produce a binary, which you run with <code>./main</code>.</p>
+<div class="petunjuk">Key files: main.cpp, lexer.cpp, parser*.cpp, semantic.cpp, lowering.cpp, codegen.cpp.</div>
 </section>
 
 <section id="dasar">
-<h2>Komentar dan import</h2>
-<p><code>#</code> untuk komentar satu baris dan <code>## ... ##</code> untuk blok. Ada tiga bentuk import: sumber, objek (<code>import*</code>), dan assembly (<code>import(asm)</code>).</p>
+<h2>Comments and imports</h2>
+<p><code>#</code> starts a line comment and <code>## ... ##</code> wraps a block. There are three import forms: source, object (<code>import*</code>) and assembly (<code>import(asm)</code>).</p>
 <script type="text/plain">## Komentar blok
    block comment ##
 # Komentar baris
@@ -64,23 +75,15 @@ import puts # Import dari library
 import "util.q"
 import* "math.o"
 import(asm) "start.s"</script>
-<div class="petunjuk">Setiap import diakhiri baris baru, tanpa titik koma.</div>
+<div class="petunjuk">Each import ends with a newline, not a semicolon.</div>
 </section>
 
 <section id="tipe">
-<h2>Tipe dan variabel</h2>
-<p>Tipe dasar: <code>char short int long</code> beserta versi <code>un...</code>, <code>float double bool void usize isize</code>. Qualifier: <code>const volatile mutable</code>. Konversi memakai <code>as</code>.</p>
-<script type="text/plain">int umur = 20;
-const char* nama = "Que";
-unlong mask = 0xFF_00;
-mutable []int data = new [4]int;
-[]int borrowed = data; # Borrowed read only
-[3]int angka = [4, 5, 6];
-long besar = umur as long;
-int kecil = besar as int : 12;</script>
-<h3>Tabel tipe dan ukuran byte</h3>
+<h2>Types</h2>
+<p>Primitive types are <code>char short int long</code>, their <code>un...</code> forms, and <code>float double bool void usize isize</code>.</p>
+<h3>Type sizes in bytes</h3>
 <table>
-<tr><th>Tipe</th><th>Ukuran (byte)</th></tr>
+<tr><th>Type</th><th>Size (bytes)</th></tr>
 <tr><td><code>char, unchar</code></td><td>1</td></tr>
 <tr><td><code>bool</code></td><td>1</td></tr>
 <tr><td><code>short, unshort</code></td><td>2</td></tr>
@@ -90,27 +93,90 @@ int kecil = besar as int : 12;</script>
 <tr><td><code>double</code></td><td>8</td></tr>
 <tr><td><code>usize, isize</code></td><td>8</td></tr>
 <tr><td><code>Pointer (T*)</code></td><td>8</td></tr>
-<tr><td><code>void</code></td><td>tidak punya ukuran</td></tr>
+<tr><td><code>void</code></td><td>no size</td></tr>
 </table>
-<p class="note"><b>Perhatian:</b> ukuran tipe di quelang sama di semua sistem operasi dan arsitektur. Pastikan dengan <code>sizeof()</code>.</p>
-<div class="petunjuk">Literal angka boleh memakai _ sebagai pemisah, misalnya 1_000_000.</div>
+<p class="note"><b>Note:</b> Type sizes in QueLang are the same on every operating system and architecture. Check with <code>sizeof()</code>.</p>
+<div class="petunjuk">Number literals may use _ as a separator, e.g. 1_000_000.</div>
+</section>
+
+<section id="variabel">
+<h2>Variables</h2>
+<p>Declare a variable as type, name and value. Qualifiers are <code>const volatile mutable</code>. Storage modifiers are <code>static</code> and <code>extern</code>.</p>
+<script type="text/plain">int umur = 20;
+const char* nama = "Que";
+unlong mask = 0xFF_00;
+mutable int counter = 0;</script>
+<div class="petunjuk"></div>
+</section>
+
+<section id="pointer">
+<h2>Pointers and ownership</h2>
+<p>Every value has exactly <b>one owner</b>. Pointers are written with <code>*</code>.</p>
+<h3>Mutable</h3>
+<p>A <code>mutable</code> variable can be changed, and many variables can borrow it at once.</p>
+<h3>Borrowed</h3>
+<p>A borrowed variable is <b>read-only</b>: you cannot assign to it, <code>drop</code> it or <code>wipe</code> it.</p>
+<script type="text/plain">mutable []int data = new [4]int;
+[]int a = data;   # borrowed, read-only
+[]int b = data;   # many borrows are allowed
+
+# WRONG: a borrowed variable cannot do these
+# a = b;
+# wipe a;
+# drop a;</script>
+<h3>Move</h3>
+<p>To transfer ownership, use <code>move expr</code>.</p>
+<script type="text/plain">mutable []int other = move data;   # other is now the owner</script>
+<div class="petunjuk"></div>
+</section>
+
+<section id="array">
+<h2>Arrays</h2>
+<h3>Literal (fixed size)</h3>
+<script type="text/plain">[3]int angka = [4, 5, 6];
+int data[3] = {1, 2, 3};</script>
+<h3>Dynamic</h3>
+<p>Dynamic arrays are allocated with <code>new</code> and released with <code>drop</code>.</p>
+<script type="text/plain">mutable []int data = new [4]int;
+data <- 1 <- 2 <- 3;   # array stream
+drop data;</script>
+<div class="petunjuk"></div>
+</section>
+
+<section id="casting">
+<h2>Casting</h2>
+<p>Casts use <code>as</code> and are always <b>explicit</b>. There is no implicit conversion, even between integers: <code>int</code> to <code>long</code> still needs a cast.</p>
+<script type="text/plain">int umur = 20;
+long besar = umur as long;
+int kecil = besar as int : 12;   # with bit width
+
+# WRONG: implicit conversion
+# long x = umur;</script>
+<div class="petunjuk"></div>
 </section>
 
 <section id="fungsi">
-<h2>Fungsi ,lambda dan wrap</h2>
-<p>Parameter boleh punya nilai bawaan. Pengubah fungsi: <code>static</code> dan <code>noreturn</code>. <code>public</code> membuka akses. Lambda bisa menangkap variabel.</p>
+<h2>Functions</h2>
+<p>Parameters can have defaults. Function modifiers are <code>static</code> and <code>noreturn</code>. <code>public</code> exposes a declaration. Methods cannot be <code>static</code>.</p>
+<script type="text/plain">public int add(int a, int b = 1) {
+    return a + b;
+}</script>
+<h3>Wrap</h3>
+<p>A wrap is a function that receives another function and runs logic around it.</p>
 <script type="text/plain">wrap((int)(int,int)* fn)
 int wrapper(int a, int b) {
     a += 2; b += 2;
     return fn(a, b);
-}
-
-@wrapper
+}</script>
+<h3>Annotations</h3>
+<p>Apply a wrap with <code>@name</code> above a function.</p>
+<script type="text/plain">@wrapper
 public int tambah(int a, int b = 1) {
     return a + b;
-}
-
-int main() {
+}</script>
+<h3>Lambda</h3>
+<p>Lambdas are anonymous functions and can capture variables.</p>
+<script type="text/plain">int main() {
     int total = 0;
     (int)(int)* kuadrat = lambda(int x) int {
         return x * x;
@@ -121,46 +187,72 @@ int main() {
     simpan(kuadrat(3));
     return total;
 }</script>
-<div class="petunjuk">Tipe pointer fungsi ditulis (Hasil)(Parameter)*.</div>
+<div class="petunjuk">Function pointer types are written (Result)(Params)*.</div>
 </section>
 
-<section id="data">
-<h2>Struct, enum, interface</h2>
-<p>Struct dapat mewarisi satu Interface, Interface contract juga bisa menggunakan field. Tersedia juga <code>union</code>, <code>enum</code>, <code>interface</code>, <code>namespace</code>, dan <code>wrap</code>.</p>
-<script type="text/plain">interface Shape {
-    int luas;
-    int luas() const;
-}
-struct Square: Shape {
+<section id="struct">
+<h2>Struct</h2>
+<p>A struct groups fields and methods. It can inherit only one interface. Methods cannot be static.</p>
+<script type="text/plain">struct Square: Shape {
     int panjang, lebar;
     public void luas() const { 
         ##..implementasi..##
     };
 }
-struct Circle: Shape {
-    int diameter;
-    public void luas() const { 
-        ##..implementasi..##
-    };
-}
-union Nilai { int i; float f; }
-enum Warna { Merah, Hijau = 5, Biru }
+
 namespace geo {
     int nol() { return 0; }
 }
 Titik asal = Titik{ x: 0, y: geo::nol() };</script>
-<div class="petunjuk">Deklarasi struct tidak perlu titik koma setelah kurung kurawal.</div>
+<div class="petunjuk">A struct declaration needs no semicolon after the closing brace.</div>
+</section>
+
+<section id="konstruktor">
+<h2>Construct and destructor</h2>
+<p><b>Construct</b> must be called explicitly. <b>Default construct</b> is called implicitly. <b>Drop (destructor)</b> runs when ownership ends through <code>drop</code>.</p>
+<table>
+<tr><th>Kind</th><th>How it is called</th></tr>
+<tr><td>Construct</td><td>Explicitly</td></tr>
+<tr><td>Default construct</td><td>Implicitly</td></tr>
+<tr><td>Drop / destructor</td><td><code>drop</code></td></tr>
+</table>
+<script type="text/plain"># Declaration syntax example: to be added</script>
+<div class="petunjuk"></div>
+</section>
+
+<section id="enum">
+<h2>Enum</h2>
+<p>An enum is a list of named constants. A value can be set explicitly.</p>
+<script type="text/plain">enum Warna { Merah, Hijau = 5, Biru }</script>
+<div class="petunjuk"></div>
+</section>
+
+<section id="union">
+<h2>Union</h2>
+<p>Union members share the same memory.</p>
+<script type="text/plain">union Nilai { int i; float f; }</script>
+<div class="petunjuk"></div>
+</section>
+
+<section id="interface">
+<h2>Interface</h2>
+<p>An interface is a contract of fields and methods. It can only be used as a pointer, never as a stack value.</p>
+<script type="text/plain">interface Shape {
+    int luas;
+    int luas() const;
+}</script>
+<div class="petunjuk"></div>
 </section>
 
 <section id="pewarisan">
-<h2>Inheritance interface</h2>
-<p>Interface adalah kontrak yang diwarisi struct. Aturannya:</p>
+<h2>Interface inheritance</h2>
+<p>An interface is a contract that a struct inherits. The rules:</p>
 <ul>
-<li>Struct hanya bisa mewarisi <b>satu</b> interface.</li>
-<li>Struct hanya bisa mewarisi interface, bukan struct lain.</li>
-<li>Interface hanya bisa dipakai sebagai pointer, tidak bisa menjadi value di stack.</li>
+<li>A struct can inherit only <b>one</b> interface.</li>
+<li>A struct can inherit only interfaces, not other structs.</li>
+<li>An interface can only be used as a pointer, never as a stack value.</li>
 </ul>
-<svg viewBox="0 0 520 290" style="width:100%;max-width:520px;display:block;margin:16px auto" role="img" aria-label="Diagram: pointer Bentuk menunjuk ke interface Bentuk yang diwarisi struct Persegi dan Lingkaran" fill="var(--fg)" font-size="14" text-anchor="middle"><defs><marker id="panah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs><rect x="160" y="4" width="200" height="56" rx="8" fill="var(--sel)" stroke="var(--blue)"/><text x="260" y="27" font-weight="500">Shape*</text><text x="260" y="47" font-size="12" fill="var(--mut)">berbentuk pointer</text><rect x="160" y="110" width="200" height="56" rx="8" fill="var(--sel)" stroke="var(--blue)"/><text x="260" y="133" font-weight="500">interface Shape</text><text x="260" y="153" font-size="12" fill="var(--mut)">interface: field & method</text><rect x="30" y="226" width="200" height="56" rx="8" fill="var(--sel)" stroke="var(--blue)"/><text x="130" y="249" font-weight="500">struct Square</text><text x="130" y="269" font-size="12" fill="var(--mut)">panjang, lebar</text><rect x="290" y="226" width="200" height="56" rx="8" fill="var(--sel)" stroke="var(--blue)"/><text x="390" y="249" font-weight="500">struct Circle</text><text x="390" y="269" font-size="12" fill="var(--mut)">diameter</text><g stroke="var(--blue)" stroke-width="2" fill="none" marker-end="url(#panah)"><path d="M260 60V108"/><path d="M130 226V196H220V168"/><path d="M390 226V196H300V168"/></g></svg>
+<svg viewBox="0 0 520 290" style="width:100%;max-width:520px;display:block;margin:16px auto" role="img" aria-label="A Shape pointer refers to interface Shape, inherited by Square and Circle" fill="var(--fg)" font-size="14" text-anchor="middle"><defs><marker id="panah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs><rect x="160" y="4" width="200" height="56" rx="8" fill="var(--sel)" stroke="var(--blue)"/><text x="260" y="27" font-weight="500">Shape*</text><text x="260" y="47" font-size="12" fill="var(--mut)">pointer form</text><rect x="160" y="110" width="200" height="56" rx="8" fill="var(--sel)" stroke="var(--blue)"/><text x="260" y="133" font-weight="500">interface Shape</text><text x="260" y="153" font-size="12" fill="var(--mut)">interface: field & method</text><rect x="30" y="226" width="200" height="56" rx="8" fill="var(--sel)" stroke="var(--blue)"/><text x="130" y="249" font-weight="500">struct Square</text><text x="130" y="269" font-size="12" fill="var(--mut)">panjang, lebar</text><rect x="290" y="226" width="200" height="56" rx="8" fill="var(--sel)" stroke="var(--blue)"/><text x="390" y="249" font-weight="500">struct Circle</text><text x="390" y="269" font-size="12" fill="var(--mut)">diameter</text><g stroke="var(--blue)" stroke-width="2" fill="none" marker-end="url(#panah)"><path d="M260 60V108"/><path d="M130 226V196H220V168"/><path d="M390 226V196H300V168"/></g></svg>
 <script type="text/plain">interface Hewan {
     int kaki;
     int suara() const;
@@ -174,38 +266,53 @@ struct Kucing: Hewan {
 
 int main() {
     Kucing k;
-    Hewan* h = &k;      # BENAR: interface sebagai pointer
+    Hewan* h = &k;      # OK: interface used as a pointer
     int s = h->suara();
     return 0;
 }
 
-# SALAH: interface tidak bisa jadi value di stack
+# WRONG: an interface cannot be a stack value
 # Hewan x;
 
-# SALAH: hanya boleh satu interface
+# WRONG: only one interface
 # struct A: Hewan, Benda { }
 
-# SALAH: struct tidak boleh mewarisi struct
+# WRONG: a struct cannot inherit a struct
 # struct B: Kucing { }</script>
-<div class="petunjuk">Satu struct, satu interface. Akses interface lewat pointer.</div>
+<div class="petunjuk">One struct, one interface. Access an interface through a pointer.</div>
 </section>
 
 <section id="alur">
-<h2>Kontrol alur</h2>
-<p>Tersedia <code>if / elif / else</code>, <code>for ... in ... where</code>, <code>while</code>, <code>do ... while</code>, <code>switch</code>, <code>break</code>, <code>continue</code>, serta label dengan <code>jumpto</code>.</p>
+<h2>Control flow</h2>
+<h3>if / elif / else</h3>
+<p>Runs a branch based on a condition. One if accepts a single elif.</p>
+<script type="text/plain">if (total > 5) total = 5;
+elif (total < 0) total = 0;
+else total += 1;</script>
+<h3>for ... in ... where</h3>
+<p>Loops over a range or array. <code>where</code> filters the items.</p>
 <script type="text/plain">for (int i in range(from, to) where i % 2 == 0) {
     total += i;
 }
 
 for (char v in arr where v != 0) {
     #..code
-}
-
-if (total > 5) total = 5;
-elif (total < 0) total = 0;
-else total += 1;
-
-switch (total) {
+}</script>
+<h3>while</h3>
+<p>Checks the condition first, then runs the body.</p>
+<script type="text/plain">int i = 0;
+while (i < 3) {
+    i += 1;
+}</script>
+<h3>do ... while</h3>
+<p>Runs the body first, then checks the condition, so it runs at least once.</p>
+<script type="text/plain">int i = 0;
+do {
+    i += 1;
+} while (i < 3);</script>
+<h3>switch, break, continue, jumpto</h3>
+<p><code>switch</code> picks a case. <code>break</code> leaves a loop or switch, <code>continue</code> skips to the next iteration, and <code>jumpto</code> goes to a label.</p>
+<script type="text/plain">switch (total) {
     case 1: break;
     default: jumpto selesai;
 }
@@ -214,36 +321,61 @@ selesai: ;</script>
 </section>
 
 <section id="operator">
-<h2>Operator</h2>
-<p>Urutan prioritas dari tinggi ke rendah: postfix (<code>. -> ?-> () []</code>), <code>as</code>, unary (<code>+ - ! not ~ * & move</code>), <code>* / %</code>, <code>+ -</code>, geser, perbandingan, kesetaraan, <code>&</code>, <code>^</code>, <code>|</code>, <code>and or xor</code>, <code>??</code>, ternary, penugasan.</p>
+<h2>Operators</h2>
+<p>Listed from highest to lowest precedence.</p>
+<table>
+<tr><th>Level</th><th>Operator</th><th>Meaning</th></tr>
+<tr><td>1</td><td><code>. -> ?-> () []</code></td><td>Postfix: member, pointer member, safe pointer member, call, index</td></tr>
+<tr><td>2</td><td><code>as</code></td><td>Explicit cast</td></tr>
+<tr><td>3</td><td><code>+ - ! not ~ * &amp; move</code></td><td>Unary: plus, negate, logical not, bit not, dereference, address, move</td></tr>
+<tr><td>4</td><td><code>* / %</code></td><td>Multiply, divide, remainder</td></tr>
+<tr><td>5</td><td><code>+ -</code></td><td>Add, subtract</td></tr>
+<tr><td>6</td><td><code>&lt;&lt; &gt;&gt;</code></td><td>Shift left and right</td></tr>
+<tr><td>7</td><td><code>&lt; &lt;= &gt; &gt;=</code></td><td>Comparison</td></tr>
+<tr><td>8</td><td><code>== !=</code></td><td>Equality</td></tr>
+<tr><td>9</td><td><code>&amp;</code></td><td>Bitwise AND</td></tr>
+<tr><td>10</td><td><code>^</code></td><td>Bitwise XOR</td></tr>
+<tr><td>11</td><td><code>|</code></td><td>Bitwise OR</td></tr>
+<tr><td>12</td><td><code>and or xor</code></td><td>Logical (same level)</td></tr>
+<tr><td>13</td><td><code>??</code></td><td>Coalesce: fallback when the left side is null</td></tr>
+<tr><td>14</td><td><code>? :</code></td><td>Ternary</td></tr>
+<tr><td>15</td><td><code>= += -= *= /= %=</code></td><td>Assignment</td></tr>
+</table>
 <script type="text/plain">bool ok = (a > 0 and b > 0) or c;
 int x = ptr ?-> nilai ?? 0;
 int y = ok ? x : -x;</script>
-<div class="petunjuk">and, or, dan xor setingkat. Pakai tanda kurung agar maksudnya jelas.</div>
+<div class="petunjuk">and, or and xor share one level. Use parentheses to be clear.</div>
 </section>
 
 <section id="memori">
-<h2>Memori</h2>
-<p><code>new</code> mengalokasikan, <code>drop</code> dan <code>wipe</code> adalah statement pelepasan atau pembersihan, <code>move</code> menandai perpindahan, <code>unsafe</code> membungkus kode berisiko, dan <code>&lt;-</code> mengalirkan data ke array.</p>
+<h2>Memory</h2>
+<p><code>new</code> allocates, <code>move</code> transfers ownership, <code>unsafe</code> wraps risky code, and <code>&lt;-</code> streams data into an array.</p>
+<table>
+<tr><th>Statement</th><th>Value</th><th>Pointer memory</th><th>Ownership</th></tr>
+<tr><td><code>wipe</code></td><td>Erased</td><td>Not freed</td><td>Kept</td></tr>
+<tr><td><code>drop</code></td><td>Released</td><td>Freed</td><td>Removed</td></tr>
+</table>
+<p><code>wipe</code> only erases the value. <code>drop</code> removes ownership.</p>
 <script type="text/plain">Titik* p = new Titik;
-int* buf = new [8](4); # Mengalokasikan 8 array dengan size 4 * 8 atau setiap indexnya berukuran 4 byte.
-buf <- 1 <- 2 <- 3; # array stream untuk push value ke pointers atau arrays.
+int* buf = new [8](4); # Allocates 8 elements of 4 bytes each (4 * 8).
+buf <- 1 <- 2 <- 3; # array stream: push values into pointers or arrays.
 wipe p;
 drop p;
 drop[8] buf;</script>
-<p class="note"><b>Catatan:</b> Kode level rendah bisa berbahaya. Uji di program kecil dulu.</p>
-<div class="petunjuk">Cek repositori untuk perbedaan perilaku drop dan wipe.</div>
+<p class="note"><b>Note:</b> Low-level code can be dangerous. Try it in a small program first.</p>
+<div class="petunjuk"></div>
 </section>
 
 <section id="error">
-<h2>Penanganan error</h2>
-<p>Fungsi menyatakan tipe lemparan dengan <code>throw</code>. Panggil dengan <code>try</code> dan tangkap dengan <code>do ... catch</code>.</p>
+<h2>Error handling</h2>
+<p>A function declares its thrown type with <code>throw</code>. Call it with <code>try</code> and handle it with <code>do ... catch</code>.</p>
+<h3>By value</h3>
 <script type="text/plain">int bagi(int a, int b) throw int {
     if (b == 0) throw 1;
     return a / b;
 }
 
-# untuk penggunaan catch dengan value bukan pointers, harus memiliki value awal atau di inisialisasi.
+# a non-pointer catch variable must be initialised
 int main() {
     do {
         int r = try bagi(4, 0);
@@ -252,35 +384,50 @@ int main() {
     }
     return 0;
 }</script>
-<div class="petunjuk">catch wajib menerima deklarasi variabel, misalnya int e.</div>
+<h3>By pointer</h3>
+<p>Throw a new object with <code>throw new exception();</code>.</p>
+<script type="text/plain">int bagi(int a, int b) throw exception* {
+    if (b == 0) throw new exception();
+    return a / b;
+}
+
+int main() {
+    do {
+        int r = try bagi(4, 0);
+    } catch (exception* e) {
+        return 1;
+    }
+    return 0;
+}</script>
+<div class="petunjuk">catch takes a variable declaration.</div>
 </section>
 
 <section id="ekosistem">
-<h2>Ekosistem</h2>
-<p>Repositori terkait: <a href="https://github.com/Ad1tyzzRamadhani/qrt">qrt</a>, <a href="https://github.com/Ad1tyzzRamadhani/puts">puts</a>, <a href="https://github.com/Ad1tyzzRamadhani/libq">libq</a>, <a href="https://github.com/Ad1tyzzRamadhani/libq-qc">libq-qc</a>, <a href="https://github.com/Ad1tyzzRamadhani/smith">smith</a>. qrt adalah runtime standar, puts library puts, dan smith package manager resmi.</p>
-<div class="petunjuk">Contoh lain mungkin ada di folder examples pada libq-qc.</div>
+<h2>Ecosystem</h2>
+<p>Related repositories: <a href="https://github.com/Ad1tyzzRamadhani/qrt">qrt</a>, <a href="https://github.com/Ad1tyzzRamadhani/puts">puts</a>, <a href="https://github.com/Ad1tyzzRamadhani/libq">libq</a>, <a href="https://github.com/Ad1tyzzRamadhani/libq-qc">libq-qc</a>, <a href="https://github.com/Ad1tyzzRamadhani/smith">smith</a>. qrt is the standard runtime, puts is the puts library, and smith is the official package manager.</p>
+<div class="petunjuk">More examples may be in the examples folder of libq-qc.</div>
 </section>
 
 <section id="tentang">
-<h2>Tentang komunitas</h2>
-<p>[Tulis di sini: siapa komunitas QueLang dan bagaimana awal berdirinya.]</p>
-<h3>Visi dan tujuan</h3>
-<p>[Contoh: membangun bahasa level rendah yang mudah dipelajari, dikembangkan bersama.]</p>
-<h3>Cara berkontribusi</h3>
+<h2>About the community</h2>
+<p>[Write here: who the QueLang community is and how it started.]</p>
+<h3>Vision and goals</h3>
+<p>[Example: build an easy-to-learn low-level language together.]</p>
+<h3>How to contribute</h3>
 <ul>
-<li>[Laporkan bug lewat GitHub Issues.]</li>
-<li>[Kirim pull request untuk kompiler, library, atau dokumentasi.]</li>
-<li>[Bagikan paket buatanmu dengan berkas meta.crof.]</li>
+<li>[Report bugs through GitHub Issues.]</li>
+<li>[Send pull requests for the compiler, libraries or docs.]</li>
+<li>[Share your package with a meta.crof file.]</li>
 </ul>
-<h3>Gabung</h3>
+<h3>Join</h3>
 <div class="cards">
-<a href="https://discord.gg/sjqSywEJP" target="_blank" rel="noopener"><b>Discord</b>[Tanya jawab dan diskusi]</a>
-<a href="https://github.com/Ad1tyzzRamadhani" target="_blank" rel="noopener"><b>GitHub</b>[Kode sumber dan issue]</a>
-<a href="#tentang"><b>Telegram</b>[Tautan segera hadir]</a>
-<a href="#tentang"><b>Forum</b>[Tautan segera hadir]</a>
+<a href="https://discord.gg/sjqSywEJP" target="_blank" rel="noopener"><b>Discord</b>[Questions and discussion]</a>
+<a href="https://github.com/Ad1tyzzRamadhani" target="_blank" rel="noopener"><b>GitHub</b>[Source code and issues]</a>
+<a href="#tentang"><b>Telegram</b>[Link coming soon]</a>
+<a href="#tentang"><b>Forum</b>[Link coming soon]</a>
 </div>
-<h3>Tim dan maintainer</h3>
-<p>[Nama] - [peran]</p>
+<h3>Team and maintainers</h3>
+<p>[Name] - [role]</p>
 <div class="petunjuk"></div>
 </section>
 
