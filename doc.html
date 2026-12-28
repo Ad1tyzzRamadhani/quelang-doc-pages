@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Isi Dokumentasi QueLang</title>
+</head>
+<body>
+<!--
+CARA MENGUBAH ISI
+- Satu <section> = satu bagian. id harus unik (dipakai untuk menu).
+- <h2> = judul, <p> = paragraf, <div class="petunjuk"> = isi menu Petunjuk.
+- Kode ditulis di dalam <script type="text/plain"> ... </script> (warnanya otomatis).
+- Tambah bagian baru: salin satu <section>, lalu ganti id dan isinya.
+-->
+<main id="isi">
+
+<section id="intro">
+<h2>Pengenalan</h2>
+<p>QueLang adalah bahasa pemrograman buatan Aditya Ramadhani. Kompilernya ditulis dalam C++ dan berlisensi MIT. Sintaksnya akrab bagi pengguna C. Dokumentasi ini mengikuti grammar parser; perilaku saat program berjalan bisa berbeda. <a href='https://github.com/Ad1tyzzRamadhani/quelang'>Lihat repositori</a>.</p>
+<script type="text/plain"># Contoh pertama / first example
+int add(int a, int b) {
+    return a + b;
+}
+
+int main() {
+    int hasil = add(2, 3);
+    return 0;
+}</script>
+<div class="petunjuk">Contoh di sini disusun dari grammar dan belum diuji dengan kompiler.</div>
+</section>
+
+<section id="mulai">
+<h2>Mulai dan instalasi</h2>
+<p>Siapkan <code>git</code> dan kompiler C++ (misalnya <code>g++</code>). Ikuti langkah berurutan: bangun kompiler QueLang, bangun alat <a href='https://github.com/Ad1tyzzRamadhani/Cuick-Representation-Utils-CRU'>cru</a>, lalu tulis program pertama.</p>
+<script type="text/plain"># 1. QueLang
+git clone https://github.com/Ad1tyzzRamadhani/quelang.git
+cd quelang
+g++ -std=c++17 *.cpp -o quelang
+cd ..
+
+# 2. cru
+git clone https://github.com/Ad1tyzzRamadhani/Cuick-Representation-Utils-CRU.git cru-src
+cd cru-src
+g++ -std=c++17 *.cpp -o cru
+export PATH="$PWD:$PATH"
+cd ..
+
+# 3. hello.q
+printf 'int main() {\n    return 0;\n}\n' > hello.q</script>
+<p class="note"><b>Catatan:</b> Perintah build ini perkiraan dari susunan berkas C++ di repositori, bukan petunjuk resmi, dan belum dicoba.</p>
+<div class="petunjuk">Opsi baris perintah kompiler bisa dilihat di main.cpp.</div>
+</section>
+
+<section id="pipeline">
+<h2>Alur kompilasi</h2>
+<p>Kompiler membaca sumber, lalu menjalankan lexer, parser, analisis semantik, lowering AST, dan codegen. Hasilnya CRU IR (<code>.cro</code>), yang diteruskan ke alat eksternal <code>cru</code> untuk assembly dan linking. Directive diproses oleh linker directive.</p>
+<div class="petunjuk">Berkas utama: main.cpp, lexer.cpp, parser*.cpp, semantic.cpp, lowering.cpp, codegen.cpp.</div>
+</section>
+
+<section id="dasar">
+<h2>Komentar dan import</h2>
+<p><code>#</code> untuk komentar satu baris dan <code>## ... ##</code> untuk blok. Ada tiga bentuk import: sumber, objek (<code>import*</code>), dan assembly (<code>import(asm)</code>).</p>
+<script type="text/plain">## Komentar blok
+   block comment ##
+import "util.q"
+import* "math.o"
+import(asm) "start.s"</script>
+<div class="petunjuk">Setiap import diakhiri baris baru, tanpa titik koma.</div>
+</section>
+
+<section id="tipe">
+<h2>Tipe dan variabel</h2>
+<p>Tipe dasar: <code>char short int long</code> beserta versi <code>un...</code>, <code>float double bool void usize isize</code>. Qualifier: <code>const volatile mutable</code>. Konversi memakai <code>as</code>.</p>
+<script type="text/plain">int umur = 20;
+const char* nama = "Que";
+unlong mask = 0xFF_00;
+int data[3] = {1, 2, 3};
+[3]int angka = [4, 5, 6];
+long besar = umur as long;
+int kecil = besar as int : 12;</script>
+<h3>Tabel tipe dan ukuran byte</h3>
+<table>
+<tr><th>Tipe</th><th>Ukuran (byte)</th></tr>
+<tr><td><code>char, unchar</code></td><td>1</td></tr>
+<tr><td><code>bool</code></td><td>1</td></tr>
+<tr><td><code>short, unshort</code></td><td>2</td></tr>
+<tr><td><code>int, unint</code></td><td>4</td></tr>
+<tr><td><code>float</code></td><td>4</td></tr>
+<tr><td><code>long, unlong</code></td><td>8</td></tr>
+<tr><td><code>double</code></td><td>8</td></tr>
+<tr><td><code>usize, isize</code></td><td>8</td></tr>
+<tr><td><code>Pointer (T*)</code></td><td>8</td></tr>
+<tr><td><code>void</code></td><td>tidak punya ukuran</td></tr>
+</table>
+<p class="note"><b>Perlu dicek:</b> ukuran ini mengikuti kebiasaan C pada sistem 64-bit dan belum dicocokkan dengan kode kompiler QueLang. Pastikan dengan <code>sizeof</code>.</p>
+<div class="petunjuk">Literal angka boleh memakai _ sebagai pemisah, misalnya 1_000_000.</div>
+</section>
+
+<section id="fungsi">
+<h2>Fungsi dan lambda</h2>
+<p>Parameter boleh punya nilai bawaan. Pengubah fungsi: <code>static</code> dan <code>noreturn</code>. <code>public</code> membuka akses. Lambda bisa menangkap variabel.</p>
+<script type="text/plain">public int tambah(int a, int b = 1) {
+    return a + b;
+}
+
+int main() {
+    int total = 0;
+    (int)(int)* kuadrat = lambda (int x) -> int {
+        return x * x;
+    };
+    (void)(int)* simpan = lambda [&total] (int x) {
+        total += x;
+    };
+    simpan(kuadrat(3));
+    return total;
+}</script>
+<div class="petunjuk">Tipe pointer fungsi ditulis (Hasil)(Parameter)*.</div>
+</section>
+
+<section id="data">
+<h2>Struct, enum, interface</h2>
+<p>Struct dapat mewarisi satu struct lain. Tersedia juga <code>union</code>, <code>enum</code>, <code>interface</code>, <code>namespace</code>, dan <code>wrap</code>.</p>
+<script type="text/plain">struct Titik { int x; int y; }
+struct Titik3 : Titik { int z; }
+union Nilai { int i; float f; }
+enum Warna { Merah, Hijau = 5, Biru }
+interface Bentuk { int luas() const; }
+namespace geo {
+    int nol() { return 0; }
+}
+wrap dobel(x) = x * 2;
+Titik asal = Titik{ x = 0, y = geo::nol() };</script>
+<div class="petunjuk">Deklarasi struct tidak perlu titik koma setelah kurung kurawal.</div>
+</section>
+
+<section id="alur">
+<h2>Kontrol alur</h2>
+<p>Tersedia <code>if / elif / else</code>, <code>for ... in ... where</code>, <code>while</code>, <code>do ... while</code>, <code>switch</code>, <code>break</code>, <code>continue</code>, serta label dengan <code>jumpto</code>.</p>
+<script type="text/plain">for (int i in [1, 2, 3, 4] where i % 2 == 0) {
+    total += i;
+}
+
+if (total > 5) total = 5;
+elif (total < 0) total = 0;
+else total += 1;
+
+switch (total) {
+    case 1: break;
+    default: jumpto selesai;
+}
+selesai: ;</script>
+<div class="petunjuk">Menurut grammar, satu if hanya menerima satu elif.</div>
+</section>
+
+<section id="operator">
+<h2>Operator</h2>
+<p>Urutan prioritas dari tinggi ke rendah: postfix (<code>. -> ?-> () []</code>), <code>as</code>, unary (<code>+ - ! not ~ * & move</code>), <code>* / %</code>, <code>+ -</code>, geser, perbandingan, kesetaraan, <code>&</code>, <code>^</code>, <code>|</code>, <code>and or xor</code>, <code>??</code>, ternary, penugasan.</p>
+<script type="text/plain">bool ok = (a > 0 and b > 0) or c;
+int x = ptr ?-> nilai ?? 0;
+int y = ok ? x : -x;</script>
+<div class="petunjuk">and, or, dan xor setingkat. Pakai tanda kurung agar maksudnya jelas.</div>
+</section>
+
+<section id="memori">
+<h2>Memori</h2>
+<p><code>new</code> mengalokasikan, <code>drop</code> dan <code>wipe</code> adalah statement pelepasan atau pembersihan, <code>move</code> menandai perpindahan, <code>unsafe</code> membungkus kode berisiko, dan <code>&lt;-</code> mengalirkan data ke array.</p>
+<script type="text/plain">Titik* p = new Titik;
+int* buf = new [8] (4);
+unsafe {
+    buf <- 1 <- 2 <- 3;
+}
+wipe p;
+drop p;
+drop[8] buf;</script>
+<p class="note"><b>Catatan:</b> Kode memori bisa berbahaya. Uji di program kecil dulu.</p>
+<div class="petunjuk">Cek repositori untuk perbedaan perilaku drop dan wipe.</div>
+</section>
+
+<section id="error">
+<h2>Penanganan error</h2>
+<p>Fungsi menyatakan tipe lemparan dengan <code>throw</code>. Panggil dengan <code>try</code> dan tangkap dengan <code>do ... catch</code>.</p>
+<script type="text/plain">int bagi(int a, int b) throw int {
+    if (b == 0) throw 1;
+    return a / b;
+}
+
+int main() {
+    do {
+        int r = try bagi(4, 0);
+    } catch (int e) {
+        return e;
+    }
+    return 0;
+}</script>
+<div class="petunjuk">catch wajib menerima deklarasi variabel, misalnya int e.</div>
+</section>
+
+<section id="ekosistem">
+<h2>Ekosistem</h2>
+<p>Repositori terkait: <a href="https://github.com/Ad1tyzzRamadhani/qrt">qrt</a>, <a href="https://github.com/Ad1tyzzRamadhani/puts">puts</a>, <a href="https://github.com/Ad1tyzzRamadhani/libq">libq</a>, <a href="https://github.com/Ad1tyzzRamadhani/libq-qc">libq-qc</a>, <a href="https://github.com/Ad1tyzzRamadhani/smith">smith</a>. qrt adalah runtime standar, puts library puts, dan smith package manager resmi.</p>
+<div class="petunjuk">Contoh lain mungkin ada di folder examples pada libq-qc.</div>
+</section>
+
+<section id="tentang">
+<h2>Tentang komunitas</h2>
+<p>[Tulis di sini: siapa komunitas QueLang, tujuannya, dan cara ikut berkontribusi.]</p>
+<div class="petunjuk"></div>
+</section>
+
+</main>
+<script>
+if(parent===window)location.replace("index.html");
+else parent.postMessage({quelangDoc:document.getElementById("isi").innerHTML},"*");
+</script>
+</body>
+</html>
