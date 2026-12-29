@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ad1tyzzramadhani.github.io/quelang-doc-pages/sitemap.xml
