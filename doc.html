@@ -181,6 +181,7 @@ int main() {
     return systemFlag;
 }</script>
 
+<p class="note"><b>Note:</b> extern in quelang is use OS ABI or C ABI, you can extern from C file or binary that use C ABI.</p>
 <div class="petunjuk">
 The external symbol must have a corresponding definition during linking. An extern declaration does not allocate or initialize the variable.
 </div>
@@ -305,17 +306,14 @@ public int tambah(int a, int b = 1) {
 <h3>Coroutine frame</h3>
 <p>A coroutine frame stores the execution state and data required to continue the function.</p>
 
-<script type="text/plain">frame* f;
-}</script>
+<script type="text/plain">frame* f;</script>
 
 <h3>Resuming a coroutine</h3>
 <p>The caller controls execution by invoking the resume function. Each invocation continues from the stored state.</p>
 
 <script type="text/plain">int main() {
     frame* f = worker();
-
     while (resume f) {}
-
     return 0;
 }</script>
 
@@ -324,13 +322,9 @@ public int tambah(int a, int b = 1) {
 
 <script type="text/plain">void worker() co {
     int value = 10;
-
     yield;
-
     value += 20;
-
     yield;
-
     value += 30;
 }</script>
 
@@ -350,7 +344,7 @@ public int tambah(int a, int b = 1) {
 <li>Lightweight asynchronous workflows.</li>
 <li>Embedded and low-level programming.</li>
 </ul>
-
+<p class="note"><b>Note:</b> Coroutine function still Experimental, do not use it at method or contract interface</p>
 <div class="petunjuk">
 The dedicated <code>co</code> and <code>yield</code> syntax is a proposed feature, not a claim of current compiler support. The manual frame example illustrates the intended execution model. Coroutine execution is caller-controlled and does not provide an automatic scheduler or multithreading.
 </div>
