@@ -195,10 +195,9 @@ newuser = new User("Name");
 <h3>Literal (fixed size)</h3>
 <script type="text/plain">[3]int angka = [4, 5, 6];
 [2][3]int data = [[1, 2, 3],[4, 5, 6]];
+[4][6]float data;
 int num = data[0][2];
 </script>
-<p class="note"><b>Note:</b> Floating type array still unstable, for now user cannot use floating type array.</p>
-<div class="petunjuk"></div>
 <h3>Dynamic</h3>
 <p>Dynamic arrays are allocated with <code>new</code> or other allocator and released with <code>drop</code>. unsized array <code>[]int</code> its same as pointers to arrays value.</p>
 <script type="text/plain">mutable []int data = new [4]int;
