@@ -109,7 +109,7 @@ const pageOf=id=>["mulai","tentang","paket"].includes(id)?id:"docs";
 let page;
 const $=i=>document.getElementById(i);
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
-const RE=/(##[\s\S]*?##|#.*)|(r"[^"]*"|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])')|\b(0x[\da-fA-F_]+|0b[01_]+|\d[\d_.]*)\b|\b(char|short|int|long|unchar|unshort|unint|unlong|float|double|bool|void|usize|isize)\b|(import\(asm\)|import\*|\b(?:import|public|namespace|struct|union|enum|interface|wrap|static|extern|noreturn|const|volatile|co|yield|resume|construct|mutable|throw|try|catch|do|if|elif|else|for|in|where|while|switch|case|default|return|break|continue|unsafe|drop|wipe|jumpto|lambda|and|or|xor|not|move|as|this|new|sizeof|true|false|null)\b)|\b([A-Za-z_]\w*)(?=\()/g;
+const RE=/(##[\s\S]*?##|#.*)|(r"[^"]*"|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])')|\b(0x[\da-fA-F_]+|0b[01_]+|\d[\d_.]*)\b|\b(char|frame|short|int|long|unchar|unshort|unint|unlong|float|double|bool|void|usize|isize)\b|(import\(asm\)|import\*|\b(?:import|public|namespace|struct|union|enum|interface|wrap|static|extern|noreturn|const|volatile|co|yield|resume|construct|mutable|throw|try|catch|do|if|elif|else|for|in|where|while|switch|case|default|return|break|continue|unsafe|drop|wipe|jumpto|lambda|and|or|xor|not|move|as|this|new|sizeof|true|false|null)\b)|\b([A-Za-z_]\w*)(?=\()/g;
 const hl=c=>{let out="",last=0;for(const m of c.matchAll(RE)){const k=["co","st","nu","ty","kw","fn"][m.slice(1).findIndex(x=>x!==undefined)];out+=esc(c.slice(last,m.index))+`<span class="${k}">${esc(m[0])}</span>`;last=m.index+m[0].length}return out+esc(c.slice(last))};
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const load=k=>{try{return localStorage.getItem(k)}catch{return null}};
