@@ -155,6 +155,39 @@ mutable int counter = 0;</script>
 <div class="petunjuk"></div>
 </section>
 
+<section id="extern">
+<h2>Extern</h2>
+<p><code>extern</code> declares a variable that is defined outside the current source file or compilation unit. It allows QueLang code to access an externally defined symbol without allocating a new definition.</p>
+
+<h3>External variable</h3>
+<script type="text/plain"># Declare an external variable
+extern int systemFlag;
+
+int main() {
+    int value = systemFlag;
+    return value;
+}</script>
+
+<h3>Use cases</h3>
+<p>Extern is useful when sharing global variables between source files, accessing symbols provided by external object files, or interacting with system-level code.</p>
+
+<script type="text/plain"># file: global.q
+int systemFlag = 10;</script>
+
+<script type="text/plain"># file: main.q
+extern int systemFlag;
+
+int main() {
+    return systemFlag;
+}</script>
+
+<div class="petunjuk">
+The external symbol must have a corresponding definition during linking. An extern declaration does not allocate or initialize the variable.
+</div>
+
+<p class="note"><b>Note:</b> In the current grammar, extern is documented as a variable storage modifier. External function prototypes require separate compiler support.</p>
+</section>
+
 <section id="pointer">
 <h2>Pointers, Reference and ownership</h2>
 <p>Every pointers has exactly <b>one owner</b>. Pointers are written with <code>*</code>.</p>
@@ -259,6 +292,68 @@ public int tambah(int a, int b = 1) {
     return total;
 }</script>
 <div class="petunjuk">Function pointer types are written (Result)(Params)*.</div>
+</section>
+
+<section id="coroutine">
+<h2>Coroutine Functions</h2>
+
+<p>Coroutines are functions that can suspend their execution and continue later. Unlike ordinary functions, a coroutine can preserve its execution state between calls.</p>
+
+<h3>Coroutine model</h3>
+<p>QueLang's proposed coroutine model uses cooperative execution. The caller explicitly resumes a coroutine, while its state is stored in a frame.</p>
+
+<h3>Coroutine frame</h3>
+<p>A coroutine frame stores the execution state and data required to continue the function.</p>
+
+<script type="text/plain">frame* f;
+}</script>
+
+<h3>Resuming a coroutine</h3>
+<p>The caller controls execution by invoking the resume function. Each invocation continues from the stored state.</p>
+
+<script type="text/plain">int main() {
+    frame* f = worker();
+
+    while (resume f) {}
+
+    return 0;
+}</script>
+
+<h3>Proposed coroutine syntax</h3>
+<p>A dedicated coroutine function syntax is being considered to simplify the manual frame model.</p>
+
+<script type="text/plain">void worker() co {
+    int value = 10;
+
+    yield;
+
+    value += 20;
+
+    yield;
+
+    value += 30;
+}</script>
+
+<h3>Execution model</h3>
+<ul>
+<li><b>Frame:</b> Stores coroutine state and persistent local data.</li>
+<li><b>Resume:</b> Continues execution from the previous suspension point.</li>
+<li><b>Yield:</b> Suspends execution and returns control to the caller.</li>
+<li><b>Done:</b> Indicates that the coroutine has completed.</li>
+</ul>
+
+<h3>Use cases</h3>
+<ul>
+<li>Cooperative task execution.</li>
+<li>Non-blocking task sequences.</li>
+<li>State machines.</li>
+<li>Lightweight asynchronous workflows.</li>
+<li>Embedded and low-level programming.</li>
+</ul>
+
+<div class="petunjuk">
+The dedicated <code>co</code> and <code>yield</code> syntax is a proposed feature, not a claim of current compiler support. The manual frame example illustrates the intended execution model. Coroutine execution is caller-controlled and does not provide an automatic scheduler or multithreading.
+</div>
 </section>
 
 <section id="struct">
@@ -418,10 +513,117 @@ selesai: ;</script>
 <tr><td>14</td><td><code>? :</code></td><td>Ternary</td></tr>
 <tr><td>15</td><td><code>= += -= *= /= %=</code></td><td>Assignment</td></tr>
 </table>
-<script type="text/plain">bool ok = (a > 0 and b > 0) or c;
-int x = ptr ?-> nilai ?? 0;
-int y = ok ? x : -x;</script>
-<div class="petunjuk">and, or and xor share one level. Use parentheses to be clear.</div>
+<h3>Arithmetic operators</h3>
+<p>Perform mathematical calculations.</p>
+<script type="text/plain">int a = 10;
+int b = 3;
+
+int sum = a + b;       # Addition
+int sub = a - b;       # Subtraction
+int mul = a * b;       # Multiplication
+int div = a / b;       # Division
+int rem = a % b;       # Remainder</script>
+
+<h3>Comparison operators</h3>
+<p>Compare two values and produce a boolean result.</p>
+<script type="text/plain">int a = 10;
+int b = 20;
+
+bool eq = a == b;
+bool ne = a != b;
+bool lt = a < b;
+bool gt = a > b;
+bool le = a <= b;
+bool ge = a >= b;</script>
+
+<h3>Logical operators</h3>
+<p>Combine or invert boolean conditions.</p>
+<script type="text/plain">bool a = true;
+bool b = false;
+
+bool x = a and b;
+bool y = a or b;
+bool z = a xor b;
+bool n = not a;</script>
+
+<h3>Bitwise operators</h3>
+<p>Operate directly on individual bits of integer values.</p>
+<script type="text/plain">unint a = 0b1100;
+unint b = 0b1010;
+
+unint x = a & b;   # AND
+unint y = a | b;   # OR
+unint z = a ^ b;   # XOR
+
+unint left = a << 2;
+unint right = a >> 1;
+
+unint inv = ~a;    # Bitwise NOT</script>
+
+<h3>Assignment operators</h3>
+<p>Assign or update variable values.</p>
+<script type="text/plain">int value = 10;
+
+value += 5;
+value -= 2;
+value *= 3;
+value /= 2;
+value %= 4;</script>
+
+<h3>Pointer and memory operators</h3>
+<p>Access memory, dereference pointers, transfer ownership, and access members.</p>
+<script type="text/plain">int value = 10;
+int* ptr = &value;
+
+int a = *ptr;       # Dereference
+*ptr = 20;          # Modify pointed value
+
+int b = ptr->value; # Pointer member access (struct example)
+
+int c = ptr ?-> value ?? 0;</script>
+
+<h3>Type casting</h3>
+<p>Use <code>as</code> for explicit type conversion. Bit-width conversion can also be specified.</p>
+<script type="text/plain">int value = 100;
+
+long large = value as long;
+char small = value as char;
+
+struct Data {
+    int value : 12;
+}
+
+Data data;
+data.value = large as int : 12;</script>
+
+<h3>Ternary operator</h3>
+<p>Select one of two expressions based on a condition.</p>
+<script type="text/plain">int age = 18;
+
+int status = age >= 18 ? 1 : 0;</script>
+
+<h3>Null-coalescing operator</h3>
+<p>The <code>??</code> operator provides a fallback value when the left expression is null.</p>
+<script type="text/plain">int value = ptr ?-> value ?? 0;</script>
+
+<h3>Combined example</h3>
+<script type="text/plain">int calculate(int a, int b) {
+    int result = 0;
+
+    if (a > 0 and b > 0) {
+        result = (a * b) + (a << 1);
+    } elif (a == 0 or b == 0) {
+        result = 0;
+    } else {
+        result = a - b;
+    }
+
+    return result;
+}</script>
+
+<div class="petunjuk">
+Use parentheses when expressions become complex. Operator precedence determines the evaluation order.
+</div>
 </section>
 
 <section id="memori">
