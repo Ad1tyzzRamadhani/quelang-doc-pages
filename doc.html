@@ -298,28 +298,27 @@ public int tambah(int a, int b = 1) {
 </section>
 
 <section id="coroutine">
-<h2>Coroutine Functions</h2>
+<h2>Coroutine</h2>
 
 <p>Coroutines are functions that can suspend their execution and continue later. Unlike ordinary functions, a coroutine can preserve its execution state between calls.</p>
 
 <h3>Coroutine model</h3>
-<p>QueLang's proposed coroutine model uses cooperative execution. The caller explicitly resumes a coroutine, while its state is stored in a frame.</p>
+<p>QueLang's coroutine model uses cooperative execution. The caller explicitly resumes a coroutine, while its state is stored in a frame.</p>
 
 <h3>Coroutine frame</h3>
-<p>A coroutine frame stores the execution state and data required to continue the function.</p>
+<p>A coroutine frame stores the execution state and data required to continue the function, frame* is immutable.</p>
 
 <script type="text/plain">frame* f;</script>
 
 <h3>Resuming a coroutine</h3>
-<p>The caller controls execution by invoking the resume function. Each invocation continues from the stored state.</p>
-
+<p>The caller controls execution by invoking the resume function. Each invocation continues from the stored state. <code>resume</code> returning bool, return <code>true</code> if frame still can resume, and <code>false</code> if the frame has done.</p>
+<script type="text/plain">bool active = resume f;</script>
 <script type="text/plain">int main() {
     frame* f = worker();
     while (resume f) {}
     return 0;
 }</script>
 
-<h3>Proposed coroutine syntax</h3>
 <p>A dedicated coroutine function syntax is being considered to simplify the manual frame model.</p>
 
 <script type="text/plain">void worker() co {
