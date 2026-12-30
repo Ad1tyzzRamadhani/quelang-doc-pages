@@ -138,6 +138,7 @@ import(asm) "start.s"</script>
 <tr><td><code>long, unlong</code></td><td>8</td></tr>
 <tr><td><code>double</code></td><td>8</td></tr>
 <tr><td><code>usize, isize</code></td><td>Depends</td></tr>
+<tr><td><code>frame</code></td><td>Depends</td></tr>
 <tr><td><code>Pointer</code></td><td>Depends</td></tr>
 <tr><td><code>void</code></td><td>no size</td></tr>
 </table>
@@ -162,6 +163,7 @@ mutable int counter = 0;</script>
 <h3>External variable</h3>
 <script type="text/plain"># Declare an external variable
 extern int systemFlag;
+extern int func(int* b);
 
 int main() {
     int value = systemFlag;
@@ -333,7 +335,7 @@ public int tambah(int a, int b = 1) {
 <li><b>Frame:</b> Stores coroutine state and persistent local data.</li>
 <li><b>Resume:</b> Continues execution from the previous suspension point.</li>
 <li><b>Yield:</b> Suspends execution and returns control to the caller.</li>
-<li><b>Done:</b> Indicates that the coroutine has completed.</li>
+<li><b>Non-Value Return:</b> To simplify the coroutine system, with coroutines focused on handling the flow of execution.</li>
 </ul>
 
 <h3>Use cases</h3>
