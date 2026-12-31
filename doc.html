@@ -342,7 +342,7 @@ interface Pool {
 
 struct Pool1: Pool {
     construct() {}
-    void worker() co {
+    public void worker() co {
         int a = 0;
         putsn(a);
         yield;
@@ -356,7 +356,7 @@ struct Pool1: Pool {
 
 struct Pool2: Pool {
     construct() {}
-    void worker() co {
+    public void worker() co {
         int a = 0;
         putsn(a);
         yield;
